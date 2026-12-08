@@ -1,4 +1,3 @@
-
 const CONFIG = {
     ARCHIVE_USERNAME: "Mikeboy58",
     MAX_VIDEOS: 100,
@@ -168,6 +167,10 @@ async function testerURL(url, timeout = 5000) {
     } catch (e) { return false; }
 }
 function genererURLsFallback(urlBase) {
+    /* MEGA : URL virtuelle servie par le service worker → ni proxy CORS ni « lien stable » */
+    if (/\/mega\/[^/]+\/[^/]+/.test(String(urlBase))) {
+        return [{ url: urlBase, type: 'mega', priority: 1 }];
+    }
     const urls = [];
     const stable = versLienStable(urlBase);
     if (stable) urls.push({ url: stable, type: 'stable', priority: 1 });
@@ -179,7 +182,11 @@ function genererURLsFallback(urlBase) {
 }
 async function chargerVideoAvecRetry(urls, index = 0) {
     if (index >= urls.length) {
-        chargementErreur('Vidéo injoignable (serveur Archive.org indisponible ou CORS)');
+        /* MEGA : message d'erreur adapté (quota / clé) */
+        const mega = urls.some(u => u.type === 'mega');
+        chargementErreur(mega
+            ? 'MEGA injoignable (quota de transfert dépassé, ou lien/clé invalide)'
+            : 'Vidéo injoignable (serveur Archive.org indisponible ou CORS)');
         return false;
     }
     const { url, type } = urls[index];
@@ -187,6 +194,7 @@ async function chargerVideoAvecRetry(urls, index = 0) {
     let typeText = 'URL stable';
     if (type === 'direct') typeText = 'Serveur direct';
     if (type === 'proxy') typeText = 'Proxy CORS';
+    if (type === 'mega') typeText = 'MEGA (déchiffrement local)'; /* MEGA */
 
     afficherChargement('Chargement de la vidéo...', `Méthode ${index + 1}/${urls.length} : ${typeText}`, `Tentative ${attempt}/${CONFIG.MAX_RETRIES}`);
 
@@ -663,12 +671,14 @@ async function chargerToutesLesVideos() {
             (Array.isArray(list) ? list : []).forEach(v => {
                 if (!v.video) return;
                 const customThumb = v.vignette || v.image || null;
+                /* MEGA : sans vignette fournie, on n'auto-génère pas (ça consommerait du quota de transfert) */
+                const isMega = /\/mega\/[^/]+\/[^/]+/.test(v.video);
                 combined.push({
                     titre: v.titre || v.video.split('/').pop(),
                     video: v.video,
                     vignette: customThumb,
                     thumbKind: customThumb ? 'custom' : 'none',
-                    skipAutoThumb: !!customThumb,
+                    skipAutoThumb: !!customThumb || isMega,
                     identifier: extraireIdentifier(v.video),
                     source: 'json'
                 });
@@ -1194,6 +1204,8 @@ window.__onGCastApiAvailable = isAvailable => { if (isAvailable) { Cast.init(); 
 async function casterVideo() {
     if (state.currentIndex === -1 && !video.src) { showToast('⚠️ Lancez d\'abord une vidéo'); return; }
     const url = state.allVideos[state.currentIndex]?.video || video.src;
+    /* MEGA : le récepteur (TV) ne passe pas par ton service worker → cast impossible */
+    if (/\/mega\//.test(url)) { showToast('📺 MEGA : lecture dans l\'onglet uniquement (pas de cast)'); return; }
     if (Cast.isCasting) { Cast.load(url, video.currentTime, true); return; }
     if (typeof video.webkitShowPlaybackTargetPicker === 'function') {
         try { video.webkitShowPlaybackTargetPicker(); return; } catch {}
