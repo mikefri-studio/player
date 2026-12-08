@@ -1,5 +1,5 @@
-/* Rainbow Cinema — Service Worker v9 (MEGA vidéo + images, zéro Archive) */
-const CACHE_SHELL = 'rainbow-shell-v9';
+/* Rainbow Cinema — Service Worker v10 (MEGA vidéo + images, lecture Chrome corrigée) */
+const CACHE_SHELL = 'rainbow-shell-v10';
 const PRECACHE = [
   './', './index.html', './style.css', './app.js', './videos.json',
   './manifest.webmanifest', './vendor/megajs.umd.js',
@@ -41,7 +41,6 @@ async function getMegaFile(id, key) {
   throw lastErr;
 }
 
-/* Type MIME selon l'extension — vidéo, audio ET images */
 function megaType(name) {
   const ext = String(name || '').split('.').pop().toLowerCase();
   return ({
@@ -59,29 +58,42 @@ async function handleMega(req, url) {
   let file;
   try { file = await getMegaFile(id, key); }
   catch (e) { console.error('[MEGA] erreur :', e); return new Response('MEGA : ' + e.message, { status: 502 }); }
+
   const size = file.size;
-  let start = 0, end = size - 1, partial = false;
+  let start = 0, end = size - 1;
   const range = req.headers.get('range');
   if (range) {
     const m = /bytes=(\d*)-(\d*)/.exec(range);
-    if (m) { partial = true;
+    if (m) {
       if (m[1]) { start = +m[1]; if (m[2]) end = Math.min(+m[2], size - 1); }
-      else if (m[2]) { start = Math.max(0, size - +m[2]); } }
+      else if (m[2]) { start = Math.max(0, size - +m[2]); }
+    }
   }
-  if (start >= size || start > end) return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${size}` } });
+  if (start >= size || start > end)
+    return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${size}` } });
+
+  /* Requête complète (pas de Range, ou bytes=0-) → 200 ; morceau borné → 206 */
+  const isFull = (start === 0 && end === size - 1);
+
   const nodeStream = file.download({ start, end, maxConnections: 1, forceHttps: true });
   const body = new ReadableStream({
     start(ctrl) {
       nodeStream.on('data', chunk => { try { ctrl.enqueue(new Uint8Array(chunk)); if (ctrl.desiredSize !== null && ctrl.desiredSize <= 0) nodeStream.pause(); } catch {} });
       nodeStream.on('end', () => { try { ctrl.close(); } catch {} });
-      nodeStream.on('error', err => { try { ctrl.error(err); } catch {} });
+      nodeStream.on('error', err => { console.error('[MEGA] erreur flux :', err.message); try { ctrl.error(err); } catch {} });
     },
     pull() { nodeStream.resume(); },
     cancel() { try { nodeStream.destroy(); } catch {} }
   });
-  const headers = { 'Content-Type': megaType(file.name), 'Accept-Ranges': 'bytes', 'Content-Length': String(end - start + 1), 'Cache-Control': 'no-store' };
-  if (partial) headers['Content-Range'] = `bytes ${start}-${end}/${size}`;
-  return new Response(body, { status: partial ? 206 : 200, headers });
+
+  const headers = {
+    'Content-Type': megaType(file.name),
+    'Accept-Ranges': 'bytes',
+    'Content-Length': String(end - start + 1),
+    'Cache-Control': 'no-store'
+  };
+  if (!isFull) headers['Content-Range'] = `bytes ${start}-${end}/${size}`;
+  return new Response(body, { status: isFull ? 200 : 206, headers });
 }
 /* =================== fin MEGA =================== */
 
