@@ -1,11 +1,19 @@
-/* Rainbow Cinema — Service Worker v6 (support MEGA) */
-const CACHE_SHELL = 'rainbow-shell-v6';
-const CACHE_IMGS  = 'rainbow-img-v5'; /* inchangé : on garde les vignettes en cache */
+/* Rainbow Cinema — Service Worker v7 (MEGA : import au démarrage + repli passerelle + logs) */
+const CACHE_SHELL = 'rainbow-shell-v7';
+const CACHE_IMGS  = 'rainbow-img-v5';
 const PRECACHE = [
   './', './index.html', './style.css', './app.js', './videos.json',
   './manifest.webmanifest', './vendor/megajs.umd.js',
   './icons/icon-48.png', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'
 ];
+
+/* Chargement de megajs AU DÉMARRAGE du SW (pas dans le handler) + repli CDN */
+try {
+  importScripts('./vendor/megajs.umd.js');
+} catch (e) {
+  try { importScripts('https://unpkg.com/megajs@1.3.10/dist/main.browser-umd.js'); }
+  catch (e2) { console.error('[MEGA] impossible de charger megajs :', e2); }
+}
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE_SHELL).then(c => Promise.allSettled(PRECACHE.map(u => c.add(u)))));
@@ -24,26 +32,43 @@ async function trimCache(cache, max) {
   await Promise.all(keys.slice(0, keys.length - max).map(k => cache.delete(k)));
 }
 
-/* ================= MEGA =================
-   URL virtuelle : https://mikefri-studio.github.io/player/mega/<ID>/<CLÉ>
-   issue du lien de partage https://mega.nz/file/<ID>#<CLÉ>
-   (la clé est dans le CHEMIN : un fragment # n'est jamais envoyé au SW) */
+/* ===================== MEGA ===================== */
 const megaFiles = new Map();
+const MEGA_GATEWAYS = ['https://g.api.mega.co.nz/', 'https://eu.api.mega.co.nz/'];
 
 async function getMegaFile(id, key) {
-  if (!self.mega) importScripts('./vendor/megajs.umd.js');
+  if (!self.mega) {
+    try { importScripts('./vendor/megajs.umd.js'); }
+    catch { importScripts('https://unpkg.com/megajs@1.3.10/dist/main.browser-umd.js'); }
+  }
   const k = id + '#' + key;
   if (megaFiles.has(k)) return megaFiles.get(k);
-  const f = self.mega.File.fromURL(`https://mega.nz/file/${id}#${key}`);
-  f.api.userAgent = null; /* header interdit en fetch navigateur/SW */
-  await f.loadAttributes();
-  megaFiles.set(k, f);
-  return f;
+
+  const url = `https://mega.nz/file/${id}#${key}`;
+  let lastErr;
+  for (const gateway of MEGA_GATEWAYS) {
+    try {
+      const api = new self.mega.API(false, { gateway });
+      api.userAgent = null;
+      const f = self.mega.File.fromURL(url, { api });
+      await f.loadAttributes();
+      megaFiles.set(k, f);
+      console.log('[MEGA] fichier prêt via', gateway, ':', f.name, f.size, 'octets');
+      return f;
+    } catch (e) {
+      lastErr = e;
+      console.warn('[MEGA] échec passerelle', gateway, ':', e.message);
+    }
+  }
+  throw lastErr;
 }
 
 function megaType(name) {
   const ext = String(name || '').split('.').pop().toLowerCase();
-  return ({ mp4:'video/mp4', m4v:'video/mp4', webm:'video/webm', mov:'video/quicktime', mkv:'video/x-matroska', mp3:'audio/mpeg' })[ext] || 'video/mp4';
+  return ({
+    mp4: 'video/mp4', m4v: 'video/mp4', webm: 'video/webm',
+    mov: 'video/quicktime', mkv: 'video/x-matroska', mp3: 'audio/mpeg'
+  })[ext] || 'video/mp4';
 }
 
 async function handleMega(req, url) {
@@ -53,7 +78,10 @@ async function handleMega(req, url) {
 
   let file;
   try { file = await getMegaFile(id, key); }
-  catch (e) { return new Response('MEGA : ' + e.message, { status: 502 }); }
+  catch (e) {
+    console.error('[MEGA] erreur :', e);
+    return new Response('MEGA : ' + e.message, { status: 502 });
+  }
 
   const size = file.size;
   let start = 0, end = size - 1, partial = false;
@@ -69,7 +97,6 @@ async function handleMega(req, url) {
   if (start >= size || start > end)
     return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${size}` } });
 
-  /* megajs gère l'alignement AES-CTR 16 octets et le déchiffrement du range */
   const nodeStream = file.download({ start, end, maxConnections: 1, forceHttps: true });
   const body = new ReadableStream({
     start(ctrl) {
@@ -95,14 +122,14 @@ async function handleMega(req, url) {
   if (partial) headers['Content-Range'] = `bytes ${start}-${end}/${size}`;
   return new Response(body, { status: partial ? 206 : 200, headers });
 }
-/* =============== fin MEGA =============== */
+/* =================== fin MEGA =================== */
 
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
-  /* 1) NAVIGATION : réseau d'abord, repli cache */
+  /* 1) NAVIGATION */
   if (req.mode === 'navigate') {
     e.respondWith(
       fetch(req).then(res => {
@@ -114,7 +141,7 @@ self.addEventListener('fetch', e => {
     return;
   }
 
-  /* 2) MEGA (même origine) : streaming déchiffré, JAMAIS mis en cache */
+  /* 2) MEGA */
   if (url.origin === location.origin && url.pathname.includes('/mega/')) {
     e.respondWith(handleMega(req, url));
     return;
@@ -134,7 +161,7 @@ self.addEventListener('fetch', e => {
     return;
   }
 
-  /* 4) IMAGES ARCHIVE.ORG : cache d'abord (400 max) */
+  /* 4) IMAGES ARCHIVE.ORG */
   if (url.hostname.endsWith('archive.org') &&
       (/\.(png|jpe?g|webp)$/i.test(url.pathname) || url.pathname.includes('/services/img/'))) {
     e.respondWith(
@@ -151,5 +178,5 @@ self.addEventListener('fetch', e => {
     return;
   }
 
-  /* 5) TOUT LE RESTE (vidéos Archive.org, radio) : aucune interception */
+  /* 5) TOUT LE RESTE : aucune interception */
 });
