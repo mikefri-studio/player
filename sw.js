@@ -1,33 +1,16 @@
-/* Rainbow Cinema — Service Worker v5 */
-const CACHE_SHELL = 'rainbow-shell-v5';
-const CACHE_IMGS  = 'rainbow-img-v5';
+/* Rainbow Cinema — Service Worker v6 (support MEGA) */
+const CACHE_SHELL = 'rainbow-shell-v6';
+const CACHE_IMGS  = 'rainbow-img-v5'; /* inchangé : on garde les vignettes en cache */
 const PRECACHE = [
-  './',
-  './index.html',
-  './style.css',
-  './app.js',
-  './videos.json',
-  './manifest.webmanifest',
-  './icons/icon-48.png',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/apple-touch-icon.png'
+  './', './index.html', './style.css', './app.js', './videos.json',
+  './manifest.webmanifest', './vendor/megajs.umd.js',
+  './icons/icon-48.png', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'
 ];
 
-/* Installation : PAS de skipWaiting automatique → la page affiche le bandeau « Nouvelle version » */
 self.addEventListener('install', e => {
-  e.waitUntil(
-    caches.open(CACHE_SHELL)
-      .then(c => Promise.allSettled(PRECACHE.map(u => c.add(u)))) // un 404 ne casse pas l'install
-  );
+  e.waitUntil(caches.open(CACHE_SHELL).then(c => Promise.allSettled(PRECACHE.map(u => c.add(u)))));
 });
-
-/* Message envoyé par la page quand l'utilisateur clique « Recharger » */
-self.addEventListener('message', e => {
-  if (e.data === 'SKIP_WAITING') self.skipWaiting();
-});
-
-/* Activation + nettoyage des anciens caches (v4, etc.) */
+self.addEventListener('message', e => { if (e.data === 'SKIP_WAITING') self.skipWaiting(); });
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys().then(ks => Promise.all(
@@ -35,21 +18,91 @@ self.addEventListener('activate', e => {
     )).then(() => self.clients.claim())
   );
 });
-
-/* Limitation de la taille du cache images */
 async function trimCache(cache, max) {
   const keys = await cache.keys();
   if (keys.length <= max) return;
   await Promise.all(keys.slice(0, keys.length - max).map(k => cache.delete(k)));
 }
 
-/* Stratégies de requêtes (inchangées) */
+/* ================= MEGA =================
+   URL virtuelle : https://mikefri-studio.github.io/player/mega/<ID>/<CLÉ>
+   issue du lien de partage https://mega.nz/file/<ID>#<CLÉ>
+   (la clé est dans le CHEMIN : un fragment # n'est jamais envoyé au SW) */
+const megaFiles = new Map();
+
+async function getMegaFile(id, key) {
+  if (!self.mega) importScripts('./vendor/megajs.umd.js');
+  const k = id + '#' + key;
+  if (megaFiles.has(k)) return megaFiles.get(k);
+  const f = self.mega.File.fromURL(`https://mega.nz/file/${id}#${key}`);
+  f.api.userAgent = null; /* header interdit en fetch navigateur/SW */
+  await f.loadAttributes();
+  megaFiles.set(k, f);
+  return f;
+}
+
+function megaType(name) {
+  const ext = String(name || '').split('.').pop().toLowerCase();
+  return ({ mp4:'video/mp4', m4v:'video/mp4', webm:'video/webm', mov:'video/quicktime', mkv:'video/x-matroska', mp3:'audio/mpeg' })[ext] || 'video/mp4';
+}
+
+async function handleMega(req, url) {
+  const parts = url.pathname.split('/mega/')[1].split('/');
+  const id = parts[0], key = parts[1];
+  if (!id || !key) return new Response('URL MEGA invalide', { status: 400 });
+
+  let file;
+  try { file = await getMegaFile(id, key); }
+  catch (e) { return new Response('MEGA : ' + e.message, { status: 502 }); }
+
+  const size = file.size;
+  let start = 0, end = size - 1, partial = false;
+  const range = req.headers.get('range');
+  if (range) {
+    const m = /bytes=(\d*)-(\d*)/.exec(range);
+    if (m) {
+      partial = true;
+      if (m[1]) { start = +m[1]; if (m[2]) end = Math.min(+m[2], size - 1); }
+      else if (m[2]) { start = Math.max(0, size - +m[2]); }
+    }
+  }
+  if (start >= size || start > end)
+    return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${size}` } });
+
+  /* megajs gère l'alignement AES-CTR 16 octets et le déchiffrement du range */
+  const nodeStream = file.download({ start, end, maxConnections: 1, forceHttps: true });
+  const body = new ReadableStream({
+    start(ctrl) {
+      nodeStream.on('data', chunk => {
+        try {
+          ctrl.enqueue(new Uint8Array(chunk));
+          if (ctrl.desiredSize !== null && ctrl.desiredSize <= 0) nodeStream.pause();
+        } catch {}
+      });
+      nodeStream.on('end',   () => { try { ctrl.close(); } catch {} });
+      nodeStream.on('error', err => { try { ctrl.error(err); } catch {} });
+    },
+    pull() { nodeStream.resume(); },
+    cancel() { try { nodeStream.destroy(); } catch {} }
+  });
+
+  const headers = {
+    'Content-Type': megaType(file.name),
+    'Accept-Ranges': 'bytes',
+    'Content-Length': String(end - start + 1),
+    'Cache-Control': 'no-store'
+  };
+  if (partial) headers['Content-Range'] = `bytes ${start}-${end}/${size}`;
+  return new Response(body, { status: partial ? 206 : 200, headers });
+}
+/* =============== fin MEGA =============== */
+
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
-  /* 1) NAVIGATION : réseau d'abord, repli cache si hors-ligne */
+  /* 1) NAVIGATION : réseau d'abord, repli cache */
   if (req.mode === 'navigate') {
     e.respondWith(
       fetch(req).then(res => {
@@ -61,15 +114,18 @@ self.addEventListener('fetch', e => {
     return;
   }
 
-  /* 2) MÊME ORIGINE (style.css, app.js, videos.json, icônes…) : stale-while-revalidate */
+  /* 2) MEGA (même origine) : streaming déchiffré, JAMAIS mis en cache */
+  if (url.origin === location.origin && url.pathname.includes('/mega/')) {
+    e.respondWith(handleMega(req, url));
+    return;
+  }
+
+  /* 3) MÊME ORIGINE : stale-while-revalidate */
   if (url.origin === location.origin) {
     e.respondWith(
       caches.match(req).then(hit => {
         const network = fetch(req).then(res => {
-          if (res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_SHELL).then(c => c.put(req, copy));
-          }
+          if (res.ok) { const copy = res.clone(); caches.open(CACHE_SHELL).then(c => c.put(req, copy)); }
           return res;
         });
         return hit || network.catch(() => Response.error());
@@ -78,7 +134,7 @@ self.addEventListener('fetch', e => {
     return;
   }
 
-  /* 3) IMAGES ARCHIVE.ORG : cache d'abord, limité à 400 entrées */
+  /* 4) IMAGES ARCHIVE.ORG : cache d'abord (400 max) */
   if (url.hostname.endsWith('archive.org') &&
       (/\.(png|jpe?g|webp)$/i.test(url.pathname) || url.pathname.includes('/services/img/'))) {
     e.respondWith(
@@ -87,18 +143,13 @@ self.addEventListener('fetch', e => {
         if (hit) return hit;
         try {
           const res = await fetch(req);
-          if (res.ok || res.type === 'opaque') {
-            c.put(req, res.clone());
-            trimCache(c, 400);
-          }
+          if (res.ok || res.type === 'opaque') { c.put(req, res.clone()); trimCache(c, 400); }
           return res;
-        } catch {
-          return hit || Response.error();
-        }
+        } catch { return hit || Response.error(); }
       })
     );
     return;
   }
 
-  /* 4) TOUT LE RESTE (vidéos, radio, proxies) : aucune interception → streaming Range préservé */
+  /* 5) TOUT LE RESTE (vidéos Archive.org, radio) : aucune interception */
 });
