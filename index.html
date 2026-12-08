@@ -9,6 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="48x48" href="icons/icon-48.png">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Rainbow Cinema">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -51,6 +52,26 @@
         <span class="badge-resume" id="resumeBadge">▶ Reprendre</span>
         <button class="btn-action" onclick="toggleCinemaMode()" title="Mode Cinéma (C)">🎬 Cinéma</button>
     </div>
+
+    <!-- Overlay quota / réseau MEGA -->
+    <div id="megaOverlay" class="mega-overlay" hidden>
+        <div class="mega-card" role="alertdialog" aria-live="assertive">
+            <div class="mega-ico" id="megaIco">⏳</div>
+            <h3 id="megaTitle">Quota MEGA atteint</h3>
+            <p id="megaMsg"></p>
+            <div class="mega-actions">
+                <button class="mega-btn primary" id="megaRetry">↻ Réessayer</button>
+                <button class="mega-btn" id="megaWhy">Pourquoi ?</button>
+                <a class="mega-btn ghost" id="megaPro" href="https://mega.nz/pro" target="_blank" rel="noopener">Passer Pro ↗</a>
+            </div>
+            <p class="mega-why" id="megaWhyTxt" hidden>
+                MEGA limite le <b>transfert</b> des comptes gratuits (quelques Go par jour et par IP).
+                Ton fichier de 1,58 Go a épuisé ce quota : les métadonnées passent, mais plus aucun octet ne télécharge (erreur 509).
+                Ce n'est <b>pas un bug du player</b>. Solutions : attendre la réinitialisation du quota (quelques heures),
+                changer de réseau/IP, ou passer sur un compte MEGA Pro (transfert illimité). La vignette, elle, est désormais mise en cache et s'affiche sans quota.
+            </p>
+        </div>
+    </div>
 </div>
 
 <div class="quick-actions">
@@ -70,7 +91,7 @@
     <div class="radio-top">
         <button class="radio-power" id="radioPower" onclick="toggleRadio()">▶ Écouter</button>
         <span class="radio-now" id="radioNow">Choisissez une station</span>
-        <div class="equalizer" id="radioEq"><span></span><span></span><span></span><span></span></div>
+        <div class="equalizer" id="radioEq"><span></span><span></span><span></span></div>
     </div>
     <div class="radio-stations" id="radioStations"></div>
     <div class="radio-custom">
@@ -78,21 +99,11 @@
         <button class="btn-action" onclick="playCustomStation()">+ Ajouter / Lire</button>
     </div>
     <div class="radio-mixers">
-        <div class="mixer-row">
-            <span>📻 Volume radio</span>
-            <input type="range" id="radioVolume" min="0" max="100" value="80" oninput="setRadioVolume(this.value)">
-        </div>
-        <div class="mixer-row">
-            <span>🎬 Volume vidéo (mix)</span>
-            <input type="range" id="videoMixVolume" min="0" max="100" value="0" oninput="setVideoMixVolume(this.value)">
-        </div>
-        <div class="mixer-row">
-            <span>😴 Arrêt auto de la radio</span>
+        <div class="mixer-row"><span>📻 Volume radio</span><input type="range" id="radioVolume" min="0" max="100" value="80" oninput="setRadioVolume(this.value)"></div>
+        <div class="mixer-row"><span>🎬 Volume vidéo (mix)</span><input type="range" id="videoMixVolume" min="0" max="100" value="0" oninput="setVideoMixVolume(this.value)"></div>
+        <div class="mixer-row"><span>😴 Arrêt auto radio</span>
             <select id="sleepTimer" onchange="setSleepTimer(this.value)">
-                <option value="0">Jamais</option>
-                <option value="15">Dans 15 min</option>
-                <option value="30">Dans 30 min</option>
-                <option value="60">Dans 1 h</option>
+                <option value="0">Jamais</option><option value="15">Dans 15 min</option><option value="30">Dans 30 min</option><option value="60">Dans 1 h</option>
             </select>
         </div>
     </div>
@@ -109,8 +120,7 @@
 </div>
 
 <div class="video-grid" id="videoGrid">
-    <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
-    <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+    <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
 </div>
 
 <div class="custom-context-menu" id="contextMenu">
@@ -138,7 +148,7 @@
             <label>🖼️ Vignettes</label>
             <div class="switch-row">
                 <input type="checkbox" id="autoThumbSwitch" checked onchange="toggleAutoThumb(this.checked)">
-                <span>Générer depuis la vidéo si Archive.org n'en fournit pas</span>
+                <span>Générer depuis la vidéo si aucune vignette n'est fournie</span>
             </div>
             <div style="color:var(--text-muted);font-size:.8rem;margin-bottom:10px" id="thumbCacheInfo">Cache : calcul…</div>
             <button class="modal-btn secondary" onclick="viderCacheVignettes()">🗑️ Vider le cache des vignettes</button>
@@ -153,9 +163,7 @@
             <label>⚠️ Réinitialisation</label>
             <button class="modal-btn secondary" onclick="resetAllData()">Effacer toutes les données</button>
         </div>
-        <div style="margin-top:20px;text-align:right">
-            <button class="modal-btn" onclick="closeSettings()">Fermer</button>
-        </div>
+        <div style="margin-top:20px;text-align:right"><button class="modal-btn" onclick="closeSettings()">Fermer</button></div>
     </div>
 </div>
 
@@ -166,11 +174,35 @@
 </div>
 
 <script src="app.js"></script>
+
 <div id="updateBanner" style="display:none;position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:10003;background:var(--bg-card,#181818);color:var(--text-main,#fff);border:1px solid var(--border,#333);border-left:4px solid var(--primary,#e50914);border-radius:8px;padding:12px 18px;box-shadow:0 10px 30px rgba(0,0,0,.5);align-items:center;gap:12px;font-weight:500;max-width:92vw">
   🔄 Nouvelle version disponible
   <button id="updateReloadBtn" style="background:var(--primary,#e50914);color:#fff;border:0;padding:8px 14px;border-radius:6px;font-weight:700;cursor:pointer">Recharger</button>
   <button id="updateDismissBtn" style="background:none;border:0;color:var(--text-muted,#aaa);cursor:pointer;font-size:1rem" title="Plus tard">✕</button>
 </div>
+
+<style>
+.mega-overlay{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:18px;
+  background:radial-gradient(120% 120% at 50% 0%,rgba(229,9,20,.18),rgba(8,8,10,.86) 60%);backdrop-filter:blur(6px);animation:megaFade .35s ease}
+@keyframes megaFade{from{opacity:0}to{opacity:1}}
+.mega-card{width:min(440px,94%);text-align:center;padding:26px 24px;border-radius:16px;color:#fff;
+  background:linear-gradient(160deg,#1d1d22,#141417);border:1px solid transparent;
+  background-clip:padding-box;position:relative;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.mega-card::before{content:"";position:absolute;inset:0;border-radius:16px;padding:1px;
+  background:linear-gradient(135deg,#e50914,#ffb14a 55%,#e50914);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.mega-ico{font-size:2.4rem;line-height:1;margin-bottom:10px;filter:drop-shadow(0 0 14px rgba(255,177,74,.5))}
+.mega-card h3{font-size:1.25rem;margin:0 0 8px;background:linear-gradient(90deg,#fff,#ffb14a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mega-card p{color:#c9c9d2;font-size:.92rem;line-height:1.5;margin:0 0 16px}
+.mega-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.mega-btn{border:1px solid #3a3a42;background:#232329;color:#fff;padding:9px 16px;border-radius:9px;font-weight:700;font-size:.86rem;cursor:pointer;text-decoration:none;transition:filter .15s,transform .15s}
+.mega-btn:hover{filter:brightness(1.25)} .mega-btn:active{transform:translateY(1px)}
+.mega-btn.primary{background:linear-gradient(135deg,#e50914,#ff5a3c);border-color:transparent;box-shadow:0 6px 18px rgba(229,9,20,.4)}
+.mega-btn.ghost{background:transparent;border-color:#4a4a55;color:#ffb14a}
+.mega-btn[disabled]{opacity:.5;cursor:wait}
+.mega-why{margin-top:14px !important;font-size:.82rem !important;color:#a9a9b4 !important;text-align:left;background:#101014;border:1px solid #2c2c34;border-radius:10px;padding:12px}
+</style>
+
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', async () => {
@@ -181,16 +213,11 @@ if ('serviceWorker' in navigator) {
       const show = () => { banner.style.display = 'flex'; };
       if (reg.waiting && navigator.serviceWorker.controller) show();
       reg.addEventListener('updatefound', () => {
-        const nw = reg.installing;
-        if (!nw) return;
-        nw.addEventListener('statechange', () => {
-          if (nw.state === 'installed' && navigator.serviceWorker.controller) show();
-        });
+        const nw = reg.installing; if (!nw) return;
+        nw.addEventListener('statechange', () => { if (nw.state === 'installed' && navigator.serviceWorker.controller) show(); });
       });
       document.getElementById('updateReloadBtn').addEventListener('click', () => {
-        askedUpdate = true;
-        if (reg.waiting) reg.waiting.postMessage('SKIP_WAITING');
-        banner.style.display = 'none';
+        askedUpdate = true; if (reg.waiting) reg.waiting.postMessage('SKIP_WAITING'); banner.style.display = 'none';
       });
       document.getElementById('updateDismissBtn').addEventListener('click', () => { banner.style.display = 'none'; });
       navigator.serviceWorker.addEventListener('controllerchange', () => { if (askedUpdate) location.reload(); });
@@ -198,64 +225,79 @@ if ('serviceWorker' in navigator) {
       document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
     } catch (e) { console.warn('SW :', e); }
   });
+
+  /* ---- Overlay quota / réseau MEGA ---- */
+  (function () {
+    const ov = document.getElementById('megaOverlay'), ico = document.getElementById('megaIco'),
+          title = document.getElementById('megaTitle'), msg = document.getElementById('megaMsg'),
+          retry = document.getElementById('megaRetry'), why = document.getElementById('megaWhy'),
+          whyTxt = document.getElementById('megaWhyTxt'), pro = document.getElementById('megaPro');
+    let cooldown = 0, timer = null;
+    function startCooldown(s) {
+      cooldown = s; retry.disabled = true;
+      clearInterval(timer);
+      timer = setInterval(() => {
+        cooldown--;
+        if (cooldown <= 0) { clearInterval(timer); retry.disabled = false; retry.textContent = '↻ Réessayer'; }
+        else retry.textContent = '↻ Réessayer (' + cooldown + 's)';
+      }, 1000);
+      retry.textContent = '↻ Réessayer (' + s + 's)';
+    }
+    function showOverlay(d) {
+      const quota = d.kind === 'quota';
+      ico.textContent = quota ? '⏳' : '📡';
+      title.textContent = quota ? 'Quota MEGA atteint' : 'Connexion MEGA impossible';
+      msg.textContent = quota
+        ? 'Le quota de transfert gratuit de MEGA est épuisé pour le moment. La vidéo ne peut pas télécharger ses données. Réessaie plus tard, change de réseau, ou passe Pro.'
+        : 'Le serveur de fichiers MEGA n’a pas répondu (réseau/CORS). Vérifie ta connexion puis réessaie.';
+      pro.style.display = quota ? '' : 'none';
+      whyTxt.hidden = true;
+      ov.hidden = false;
+      startCooldown(quota ? 60 : 10);
+    }
+    function hideOverlay() { ov.hidden = true; clearInterval(timer); retry.disabled = false; retry.textContent = '↻ Réessayer'; }
+    retry.addEventListener('click', () => {
+      hideOverlay();
+      const v = document.getElementById('mainVideo');
+      if (typeof window.jouerVideo === 'function' && window.state && state.currentIndex >= 0) window.jouerVideo(state.currentIndex);
+      else if (v && v.src) { v.load(); v.play().catch(() => {}); }
+    });
+    why.addEventListener('click', () => { whyTxt.hidden = !whyTxt.hidden; });
+    navigator.serviceWorker.addEventListener('message', e => {
+      const d = e.data || {};
+      if (d.type === 'MEGA_ERROR') showOverlay(d);
+    });
+    /* filet de sécurité : si le lecteur vidéo échoue sans message SW */
+    const v = document.getElementById('mainVideo');
+    if (v) v.addEventListener('error', () => {
+      setTimeout(() => { if (ov.hidden && v.error && v.error.code !== 1) showOverlay({ kind: 'network' }); }, 400);
+    });
+    /* masque l'overlay dès que la lecture repart */
+    if (v) v.addEventListener('playing', hideOverlay);
+  })();
 }
 </script>
-    <!-- 🛠 Raccourci admin discret — à coller juste avant </body> dans index.html -->
+
 <style>
-.rc-admin-shortcut{
-  display:inline-flex;align-items:center;justify-content:center;
-  width:38px;height:38px;border-radius:6px;cursor:pointer;
-  background:transparent;border:1px solid var(--border,#333);
-  color:var(--text-muted,#aaa);font-size:1rem;line-height:1;
-  opacity:.45;transition:opacity .2s,color .2s,border-color .2s,box-shadow .2s,transform .2s;
-}
-.rc-admin-shortcut:hover,.rc-admin-shortcut:focus-visible{
-  opacity:1;color:var(--primary,#e50914);border-color:var(--primary,#e50914);
-  box-shadow:0 0 12px var(--primary-glow,rgba(229,9,20,.4));transform:translateY(-1px);outline:none;
-}
-@media (prefers-reduced-motion: reduce){
-  .rc-admin-shortcut{transition:none}
-  .rc-admin-shortcut:hover,.rc-admin-shortcut:focus-visible{transform:none}
-}
+.rc-admin-shortcut{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:6px;cursor:pointer;background:transparent;border:1px solid var(--border,#333);color:var(--text-muted,#aaa);font-size:1rem;line-height:1;opacity:.45;transition:opacity .2s,color .2s,border-color .2s,box-shadow .2s,transform .2s}
+.rc-admin-shortcut:hover,.rc-admin-shortcut:focus-visible{opacity:1;color:var(--primary,#e50914);border-color:var(--primary,#e50914);box-shadow:0 0 12px var(--primary-glow,rgba(229,9,20,.4));transform:translateY(-1px);outline:none}
+@media (prefers-reduced-motion: reduce){.rc-admin-shortcut{transition:none}.rc-admin-shortcut:hover,.rc-admin-shortcut:focus-visible{transform:none}}
 </style>
 <script>
 (function(){
-  if (document.getElementById('rcAdminShortcut')) return; // pas de doublon si relancé
-  function openAdmin(){
-    var url = new URL('admin.html', location.href).href; // marche même avec ?v=… dans l'URL
-    window.open(url, '_blank', 'noopener');
-    if (typeof showToast === 'function') showToast('🛠 Administration ouverte');
-  }
+  if (document.getElementById('rcAdminShortcut')) return;
+  function openAdmin(){ var url = new URL('admin.html', location.href).href; window.open(url, '_blank', 'noopener'); if (typeof showToast === 'function') showToast('🛠 Administration ouverte'); }
   function mount(){
     var btn = document.createElement('button');
-    btn.id = 'rcAdminShortcut';
-    btn.className = 'rc-admin-shortcut';
-    btn.type = 'button';
-    btn.textContent = '🛠';
-    btn.title = 'Administration (Ctrl+Alt+A)';
-    btn.setAttribute('aria-label', "Ouvrir l'administration");
+    btn.id = 'rcAdminShortcut'; btn.className = 'rc-admin-shortcut'; btn.type = 'button'; btn.textContent = '🛠';
+    btn.title = 'Administration (Ctrl+Alt+A)'; btn.setAttribute('aria-label', "Ouvrir l'administration");
     btn.addEventListener('click', openAdmin);
-    var bar = document.querySelector('.top-bar');
-    var group = bar && bar.querySelector('div');
-    if (group) group.appendChild(btn);          // à côté de 🌓 Thème / ⚙️ Paramètres
-    else if (bar) bar.appendChild(btn);
-    else {                                       // secours : coin haut-droit
-      btn.style.position = 'fixed';
-      btn.style.top = '14px';
-      btn.style.right = '14px';
-      btn.style.zIndex = '10004';
-      btn.style.background = 'var(--bg-card,#181818)';
-      document.body.appendChild(btn);
-    }
+    var bar = document.querySelector('.top-bar'); var group = bar && bar.querySelector('div');
+    if (group) group.appendChild(btn); else if (bar) bar.appendChild(btn);
+    else { btn.style.position='fixed'; btn.style.top='14px'; btn.style.right='14px'; btn.style.zIndex='10004'; btn.style.background='var(--bg-card,#181818)'; document.body.appendChild(btn); }
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
-  else mount();
-  document.addEventListener('keydown', function(e){
-    if ((e.ctrlKey || e.metaKey) && e.altKey && (e.key === 'a' || e.key === 'A')){
-      e.preventDefault();
-      openAdmin();
-    }
-  });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
+  document.addEventListener('keydown', function(e){ if ((e.ctrlKey || e.metaKey) && e.altKey && (e.key === 'a' || e.key === 'A')){ e.preventDefault(); openAdmin(); } });
 })();
 </script>
 </body>
