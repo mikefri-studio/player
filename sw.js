@@ -1,5 +1,5 @@
-/* Rainbow Cinema — Service Worker v8 (100% MEGA, zéro Archive) */
-const CACHE_SHELL = 'rainbow-shell-v8';
+/* Rainbow Cinema — Service Worker v9 (MEGA vidéo + images, zéro Archive) */
+const CACHE_SHELL = 'rainbow-shell-v9';
 const PRECACHE = [
   './', './index.html', './style.css', './app.js', './videos.json',
   './manifest.webmanifest', './vendor/megajs.umd.js',
@@ -40,10 +40,18 @@ async function getMegaFile(id, key) {
   }
   throw lastErr;
 }
+
+/* Type MIME selon l'extension — vidéo, audio ET images */
 function megaType(name) {
   const ext = String(name || '').split('.').pop().toLowerCase();
-  return ({ mp4:'video/mp4', m4v:'video/mp4', webm:'video/webm', mov:'video/quicktime', mkv:'video/x-matroska', mp3:'audio/mpeg' })[ext] || 'video/mp4';
+  return ({
+    mp4:'video/mp4', m4v:'video/mp4', webm:'video/webm', mov:'video/quicktime', mkv:'video/x-matroska',
+    mp3:'audio/mpeg', m4a:'audio/mp4', aac:'audio/aac',
+    png:'image/png', jpg:'image/jpeg', jpeg:'image/jpeg', webp:'image/webp',
+    gif:'image/gif', avif:'image/avif', bmp:'image/bmp', svg:'image/svg+xml'
+  })[ext] || 'application/octet-stream';
 }
+
 async function handleMega(req, url) {
   const parts = url.pathname.split('/mega/')[1].split('/');
   const id = parts[0], key = parts[1];
@@ -95,5 +103,4 @@ self.addEventListener('fetch', e => {
     }));
     return;
   }
-  /* tout le reste (radio, etc.) : aucune interception */
 });
