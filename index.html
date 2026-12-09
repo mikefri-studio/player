@@ -207,8 +207,6 @@ if ('serviceWorker' in navigator) {
       document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
     } catch (e) { console.warn('SW :', e); }
   });
-
-)();
 }
 </script>
 
