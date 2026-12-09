@@ -52,8 +52,6 @@
         <span class="badge-resume" id="resumeBadge">▶ Reprendre</span>
         <button class="btn-action" onclick="toggleCinemaMode()" title="Mode Cinéma (C)">🎬 Cinéma</button>
     </div>
-
-
 </div>
 
 <div class="quick-actions">
@@ -162,28 +160,6 @@
   <button id="updateReloadBtn" style="background:var(--primary,#e50914);color:#fff;border:0;padding:8px 14px;border-radius:6px;font-weight:700;cursor:pointer">Recharger</button>
   <button id="updateDismissBtn" style="background:none;border:0;color:var(--text-muted,#aaa);cursor:pointer;font-size:1rem" title="Plus tard">✕</button>
 </div>
-
-<style>
-.mega-overlay{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:18px;
-  background:radial-gradient(120% 120% at 50% 0%,rgba(229,9,20,.18),rgba(8,8,10,.86) 60%);backdrop-filter:blur(6px);animation:megaFade .35s ease}
-@keyframes megaFade{from{opacity:0}to{opacity:1}}
-.mega-card{width:min(440px,94%);text-align:center;padding:26px 24px;border-radius:16px;color:#fff;
-  background:linear-gradient(160deg,#1d1d22,#141417);border:1px solid transparent;
-  background-clip:padding-box;position:relative;box-shadow:0 24px 60px rgba(0,0,0,.6)}
-.mega-card::before{content:"";position:absolute;inset:0;border-radius:16px;padding:1px;
-  background:linear-gradient(135deg,#e50914,#ffb14a 55%,#e50914);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
-  -webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
-.mega-ico{font-size:2.4rem;line-height:1;margin-bottom:10px;filter:drop-shadow(0 0 14px rgba(255,177,74,.5))}
-.mega-card h3{font-size:1.25rem;margin:0 0 8px;background:linear-gradient(90deg,#fff,#ffb14a);-webkit-background-clip:text;background-clip:text;color:transparent}
-.mega-card p{color:#c9c9d2;font-size:.92rem;line-height:1.5;margin:0 0 16px}
-.mega-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-.mega-btn{border:1px solid #3a3a42;background:#232329;color:#fff;padding:9px 16px;border-radius:9px;font-weight:700;font-size:.86rem;cursor:pointer;text-decoration:none;transition:filter .15s,transform .15s}
-.mega-btn:hover{filter:brightness(1.25)} .mega-btn:active{transform:translateY(1px)}
-.mega-btn.primary{background:linear-gradient(135deg,#e50914,#ff5a3c);border-color:transparent;box-shadow:0 6px 18px rgba(229,9,20,.4)}
-.mega-btn.ghost{background:transparent;border-color:#4a4a55;color:#ffb14a}
-.mega-btn[disabled]{opacity:.5;cursor:wait}
-.mega-why{margin-top:14px !important;font-size:.82rem !important;color:#a9a9b4 !important;text-align:left;background:#101014;border:1px solid #2c2c34;border-radius:10px;padding:12px}
-</style>
 
 <script>
 if ('serviceWorker' in navigator) {
