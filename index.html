@@ -53,25 +53,7 @@
         <button class="btn-action" onclick="toggleCinemaMode()" title="Mode Cinéma (C)">🎬 Cinéma</button>
     </div>
 
-    <!-- Overlay quota / réseau MEGA -->
-    <div id="megaOverlay" class="mega-overlay" hidden>
-        <div class="mega-card" role="alertdialog" aria-live="assertive">
-            <div class="mega-ico" id="megaIco">⏳</div>
-            <h3 id="megaTitle">Quota MEGA atteint</h3>
-            <p id="megaMsg"></p>
-            <div class="mega-actions">
-                <button class="mega-btn primary" id="megaRetry">↻ Réessayer</button>
-                <button class="mega-btn" id="megaWhy">Pourquoi ?</button>
-                <a class="mega-btn ghost" id="megaPro" href="https://mega.nz/pro" target="_blank" rel="noopener">Passer Pro ↗</a>
-            </div>
-            <p class="mega-why" id="megaWhyTxt" hidden>
-                MEGA limite le <b>transfert</b> des comptes gratuits (quelques Go par jour et par IP).
-                Ton fichier de 1,58 Go a épuisé ce quota : les métadonnées passent, mais plus aucun octet ne télécharge (erreur 509).
-                Ce n'est <b>pas un bug du player</b>. Solutions : attendre la réinitialisation du quota (quelques heures),
-                changer de réseau/IP, ou passer sur un compte MEGA Pro (transfert illimité). La vignette, elle, est désormais mise en cache et s'affiche sans quota.
-            </p>
-        </div>
-    </div>
+
 </div>
 
 <div class="quick-actions">
@@ -226,55 +208,7 @@ if ('serviceWorker' in navigator) {
     } catch (e) { console.warn('SW :', e); }
   });
 
-  /* ---- Overlay quota / réseau MEGA ---- */
-  (function () {
-    const ov = document.getElementById('megaOverlay'), ico = document.getElementById('megaIco'),
-          title = document.getElementById('megaTitle'), msg = document.getElementById('megaMsg'),
-          retry = document.getElementById('megaRetry'), why = document.getElementById('megaWhy'),
-          whyTxt = document.getElementById('megaWhyTxt'), pro = document.getElementById('megaPro');
-    let cooldown = 0, timer = null;
-    function startCooldown(s) {
-      cooldown = s; retry.disabled = true;
-      clearInterval(timer);
-      timer = setInterval(() => {
-        cooldown--;
-        if (cooldown <= 0) { clearInterval(timer); retry.disabled = false; retry.textContent = '↻ Réessayer'; }
-        else retry.textContent = '↻ Réessayer (' + cooldown + 's)';
-      }, 1000);
-      retry.textContent = '↻ Réessayer (' + s + 's)';
-    }
-    function showOverlay(d) {
-      const quota = d.kind === 'quota';
-      ico.textContent = quota ? '⏳' : '📡';
-      title.textContent = quota ? 'Quota MEGA atteint' : 'Connexion MEGA impossible';
-      msg.textContent = quota
-        ? 'Le quota de transfert gratuit de MEGA est épuisé pour le moment. La vidéo ne peut pas télécharger ses données. Réessaie plus tard, change de réseau, ou passe Pro.'
-        : 'Le serveur de fichiers MEGA n’a pas répondu (réseau/CORS). Vérifie ta connexion puis réessaie.';
-      pro.style.display = quota ? '' : 'none';
-      whyTxt.hidden = true;
-      ov.hidden = false;
-      startCooldown(quota ? 60 : 10);
-    }
-    function hideOverlay() { ov.hidden = true; clearInterval(timer); retry.disabled = false; retry.textContent = '↻ Réessayer'; }
-    retry.addEventListener('click', () => {
-      hideOverlay();
-      const v = document.getElementById('mainVideo');
-      if (typeof window.jouerVideo === 'function' && window.state && state.currentIndex >= 0) window.jouerVideo(state.currentIndex);
-      else if (v && v.src) { v.load(); v.play().catch(() => {}); }
-    });
-    why.addEventListener('click', () => { whyTxt.hidden = !whyTxt.hidden; });
-    navigator.serviceWorker.addEventListener('message', e => {
-      const d = e.data || {};
-      if (d.type === 'MEGA_ERROR') showOverlay(d);
-    });
-    /* filet de sécurité : si le lecteur vidéo échoue sans message SW */
-    const v = document.getElementById('mainVideo');
-    if (v) v.addEventListener('error', () => {
-      setTimeout(() => { if (ov.hidden && v.error && v.error.code !== 1) showOverlay({ kind: 'network' }); }, 400);
-    });
-    /* masque l'overlay dès que la lecture repart */
-    if (v) v.addEventListener('playing', hideOverlay);
-  })();
+)();
 }
 </script>
 
