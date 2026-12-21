@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rainbow Cinema — Console Google Drive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07080D; --surface:#0D1017; --raised:#131826; --line:#1E2536;
+  --ink:#EDEFF7; --muted:#9AA3B5; --faint:#5C6577;
+  --red:#FF3B5C; --orange:#FF8A3D; --amber:#FFC53D; --green:#3DDC84;
+  --cyan:#2BD9FE; --blue:#4D7CFE; --violet:#A46BFF; --magenta:#FF4FD8;
+  --spectrum:linear-gradient(90deg,var(--red),var(--orange),var(--amber),var(--green),var(--cyan),var(--blue),var(--violet),var(--magenta));
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+  --ui:'Space Grotesk',system-ui,sans-serif;
+  --display:'Fraunces',Georgia,serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--blue) var(--surface)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:var(--surface)}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--blue),var(--violet));border-radius:8px;border:2px solid var(--surface)}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--cyan),var(--magenta))}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--ui);min-height:100vh;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:-20%;z-index:0;pointer-events:none;
+  background:radial-gradient(600px 400px at 12% 8%,rgba(164,107,255,.14),transparent 60%),
+             radial-gradient(700px 500px at 88% 20%,rgba(77,124,254,.12),transparent 60%),
+             radial-gradient(500px 400px at 50% 100%,rgba(255,79,216,.07),transparent 60%);
+  animation:drift 26s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(3%,2%) scale(1.04)}}
+body::after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.05;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+header{position:sticky;top:0;z-index:50;background:rgba(7,8,13,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+header::after{content:"";display:block;height:2px;background:var(--spectrum);background-size:200% 100%;animation:beam 10s linear infinite}
+@keyframes beam{to{background-position:200% 0}}
+.bar{max-width:1280px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{font-weight:700;font-size:18px;letter-spacing:.14em}
+.brand b:nth-child(1){color:var(--red)}.brand b:nth-child(2){color:var(--orange)}.brand b:nth-child(3){color:var(--amber)}.brand b:nth-child(4){color:var(--green)}.brand b:nth-child(5){color:var(--cyan)}.brand b:nth-child(6){color:var(--blue)}.brand b:nth-child(7){color:var(--violet)}
+.brand span{color:var(--ink)}
+.tag{font-size:12px;color:var(--muted);border:1px solid var(--line);padding:4px 10px;border-radius:99px;background:var(--surface)}
+.pill{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:var(--surface)}
+.led{width:8px;height:8px;border-radius:50%;background:var(--faint)}
+.pill.run .led{background:var(--cyan);animation:pulse 1s infinite}
+.pill.ok .led{background:var(--green);box-shadow:0 0 10px var(--green)}
+.pill.fail .led{background:var(--red);box-shadow:0 0 10px var(--red)}
+@keyframes pulse{50%{opacity:.3}}
+main{position:relative;z-index:2;max-width:1280px;margin:0 auto;padding:28px 24px 60px;display:grid;grid-template-columns:380px 1fr;gap:22px;align-items:start}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
+.card:nth-child(2){animation-delay:.08s}.card:nth-child(3){animation-delay:.16s}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+h2{font-family:var(--display);font-weight:600;font-size:20px;margin-bottom:16px;display:flex;align-items:center;gap:10px}
+h2::before{content:"";width:14px;height:3px;border-radius:2px;background:var(--spectrum)}
+label{display:block;font-size:12px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:16px 0 6px}
+label:first-of-type{margin-top:0}
+input[type=text],input[type=password]{width:100%;background:var(--raised);border:1px solid var(--line);border-radius:10px;color:var(--ink);font-family:var(--mono);font-size:13px;padding:11px 12px;transition:border-color .2s,box-shadow .2s}
+input:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(43,217,254,.15)}
+input.err{border-color:var(--red);animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.hint{font-size:11px;color:var(--faint);margin-top:5px;line-height:1.5}
+.keyrow{display:flex;gap:8px}
+.keyrow input{flex:1}
+.eye{background:var(--raised);border:1px solid var(--line);border-radius:10px;color:var(--muted);width:42px;cursor:pointer;font-size:15px;transition:.2s}
+.eye:hover{color:var(--cyan);border-color:var(--cyan)}
+.modes{display:grid;gap:8px}
+.mode{display:flex;gap:10px;align-items:flex-start;padding:11px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;background:var(--raised);transition:.2s}
+.mode:hover{border-color:var(--faint)}
+.mode input{accent-color:var(--cyan);margin-top:3px}
+.mode.sel{border-color:var(--cyan);box-shadow:inset 0 0 0 1px var(--cyan),0 0 18px rgba(43,217,254,.08)}
+.mode b{font-size:13px;display:block}
+.mode small{color:var(--muted);font-size:11px;font-family:var(--mono)}
+.swdot{font-size:11px;color:var(--muted);margin-top:6px}
+.swdot i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--faint);margin-right:5px}
+.swdot.on i{background:var(--green)}
+.opts{display:flex;gap:14px;flex-wrap:wrap;margin-top:16px}
+.opt{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);cursor:pointer;user-select:none}
+.opt input{display:none}
+.sw{width:34px;height:20px;border-radius:99px;background:var(--raised);border:1px solid var(--line);position:relative;transition:.2s;flex:none}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--faint);transition:.2s}
+.opt input:checked+.sw{background:linear-gradient(90deg,var(--blue),var(--violet));border-color:transparent}
+.opt input:checked+.sw::after{left:16px;background:#fff}
+.actions{display:flex;gap:10px;margin-top:20px}
+.btn{flex:1;border:none;border-radius:11px;padding:13px 16px;font-family:var(--ui);font-weight:700;font-size:14px;cursor:pointer;transition:.2s}
+.btn:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.btn.primary{background:linear-gradient(120deg,var(--blue),var(--violet) 55%,var(--magenta));color:#07080D}
+.btn.primary:hover{filter:brightness(1.15);transform:translateY(-1px)}
+.btn.primary:active{transform:scale(.98)}
+.btn.primary:disabled{opacity:.5;cursor:wait;transform:none}
+.btn.ghost{flex:0 0 auto;background:var(--raised);color:var(--muted);border:1px solid var(--line)}
+.btn.ghost:hover{color:var(--ink);border-color:var(--faint)}
+.note{font-size:11px;color:var(--faint);margin-top:14px;line-height:1.6;border-top:1px dashed var(--line);padding-top:12px}
+.col{display:grid;gap:22px}
+.steps{list-style:none;display:grid;gap:2px}
+.step{display:grid;grid-template-columns:30px 1fr auto;gap:12px;padding:11px 10px;border-radius:10px;align-items:center;position:relative;transition:background .3s}
+.step .ic{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--faint);font-family:var(--mono)}
+.step b{font-size:14px;display:block}
+.step small{font-size:11px;color:var(--muted);display:block;margin-top:1px}
+.step .ms{font-family:var(--mono);font-size:11px;color:var(--faint)}
+.step .detail{grid-column:2/4;font-size:11px;color:var(--amber);font-family:var(--mono);display:none;margin-top:2px}
+.step.run{background:rgba(43,217,254,.05)}
+.step.run .ic{border-color:var(--cyan);border-top-color:transparent;animation:spin .7s linear infinite;color:transparent}
+@keyframes spin{to{transform:rotate(360deg)}}
+.step.ok .ic{border-color:var(--green);color:var(--green);background:rgba(61,220,132,.1)}
+.step.ok .ic::before{content:"✓"}
+.step.ok .ic i{display:none}
+.step.fail{background:rgba(255,59,92,.06)}
+.step.fail .ic{border-color:var(--red);color:var(--red);background:rgba(255,59,92,.1)}
+.step.fail .ic::before{content:"✕"}
+.step.fail .ic i{display:none}
+.step.fail .detail{display:block;color:var(--red)}
+.step.warn .detail{display:block}
+.step.warn .ic{border-color:var(--amber);color:var(--amber)}
+.step.warn .ic::before{content:"!"}
+.step.warn .ic i{display:none}
+.meta{display:none}
+.meta.show{display:block;animation:rise .5s both}
+.filetitle{font-family:var(--display);font-weight:900;font-size:clamp(22px,3vw,32px);line-height:1.15;margin-bottom:14px;word-break:break-word}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--raised);border:1px solid var(--line);border-radius:99px;padding:6px 13px;font-size:12px}
+.chip em{font-style:normal;color:var(--faint);margin-right:6px}
+.chip b{font-family:var(--mono);font-weight:600}
+.urlbox{display:none;align-items:center;gap:10px;background:var(--raised);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:16px}
+.urlbox.show{display:flex}
+.urlbox code{flex:1;font-family:var(--mono);font-size:11px;color:var(--cyan);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini{background:var(--surface);border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:6px 11px;font-size:12px;cursor:pointer;font-family:var(--ui);transition:.2s;flex:none;text-decoration:none}
+.mini:hover{color:var(--cyan);border-color:var(--cyan)}
+.player{position:relative;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+video{width:100%;height:100%;display:block;background:#000}
+.idle{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(400px 250px at 50% 50%,rgba(77,124,254,.12),transparent),#05060A;transition:opacity .4s;text-align:center}
+.idle.hide{opacity:0;pointer-events:none}
+.idle .glyph{font-size:44px;background:var(--spectrum);-webkit-background-clip:text;background-clip:text;color:transparent;animation:pulse 2.4s infinite}
+.idle p{color:var(--faint);font-size:13px;margin-top:8px}
+.pbar{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:12px}
+.state{padding:4px 12px;border-radius:99px;border:1px solid var(--line);background:var(--raised);color:var(--muted);font-weight:500}
+.state.play{color:var(--green);border-color:rgba(61,220,132,.4)}
+.state.buf{color:var(--amber);border-color:rgba(255,197,61,.4)}
+.state.bad{color:var(--red);border-color:rgba(255,59,92,.4)}
+.time{margin-left:auto;font-family:var(--mono);color:var(--muted)}
+.log{background:#05060A;border:1px solid var(--line);border-radius:10px;height:220px;overflow-y:auto;padding:12px;font-family:var(--mono);font-size:11.5px;line-height:1.8}
+.log div{white-space:pre-wrap;word-break:break-word}
+.log .t{color:var(--faint);margin-right:8px}
+.log .info{color:var(--muted)}.log .ok{color:var(--green)}.log .warn{color:var(--amber)}.log .error{color:var(--red)}.log .sys{color:var(--cyan)}
+.loghead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+footer{position:relative;z-index:2;max-width:1280px;margin:0 auto;padding:0 24px 50px;display:flex;gap:10px;flex-wrap:wrap}
+.tip{font-size:11px;color:var(--muted);border:1px dashed var(--line);border-radius:99px;padding:7px 14px;background:rgba(13,16,23,.6)}
+.tip code{font-family:var(--mono);color:var(--amber)}
+@media(max-width:960px){main{grid-template-columns:1fr}.bar{padding:12px 16px}main{padding:20px 16px 40px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="bar">
+    <div class="brand"><b>R</b><b>A</b><b>I</b><b>N</b><b>B</b><b>O</b><b>W</b> <span>CINEMA</span></div>
+    <div class="tag">Console Google Drive</div>
+    <div class="pill" id="status"><span class="led"></span><span id="statusText">Prêt</span></div>
+  </div>
+</header>
+
+<main>
+  <section class="card">
+    <h2>Configuration</h2>
+
+    <label for="link">Lien ou ID Drive</label>
+    <input type="text" id="link" placeholder="https://drive.google.com/file/d/…/view" spellcheck="false">
+    <div class="hint">Accepte : lien /file/d/, lien ?id=, ou ID brut du fichier.</div>
+
+    <label for="key">Clé API</label>
+    <div class="keyrow">
+      <input type="password" id="key" placeholder="AIza…" spellcheck="false">
+      <button class="eye" id="eye" title="Afficher / masquer" aria-label="Afficher ou masquer la clé">👁</button>
+    </div>
+    <div class="hint">Mémorisée localement sur cet appareil uniquement.</div>
+
+    <label>Mode de lecture</label>
+    <div class="modes">
+      <label class="mode sel" id="mDirect"><input type="radio" name="mode" value="direct" checked>
+        <span><b>Direct — googleapis.com</b><small>Valide la clé, le partage et le flux Range.</small></span></label>
+      <label class="mode" id="mSw"><input type="radio" name="mode" value="sw">
+        <span><b>Service worker — drive/ID</b><small>Valide la chaîne complète de ton player.</small></span></label>
+    </div>
+    <div class="swdot" id="swdot"><i></i>Service worker : vérification…</div>
+
+    <div class="opts">
+      <label class="opt"><input type="checkbox" id="optAuto" checked><span class="sw"></span>Lecture auto</label>
+      <label class="opt"><input type="checkbox" id="optLoop"><span class="sw"></span>Boucle</label>
+      <label class="opt"><input type="checkbox" id="optMute" checked><span class="sw"></span>Muet</label>
+    </div>
+
+    <div class="actions">
+      <button class="btn primary" id="run">Lancer le diagnostic</button>
+      <button class="btn ghost" id="reset">Réinitialiser</button>
+    </div>
+
+    <div class="note">Un fichier de plus de 100 Mo est normal ici : l'API sert les octets bruts, sans page « analyse antivirus ». Quota de bande passante par fichier et par jour côté Google.</div>
+  </section>
+
+  <div class="col">
+    <section class="card">
+      <h2>Pipeline</h2>
+      <ol class="steps" id="steps">
+        <li class="step"><span class="ic"><i>1</i></span><span><b>Identification</b><small>Extraction de l'ID depuis le lien</small><span class="detail"></span></span><span class="ms"></span></li>
+        <li class="step"><span class="ic"><i>2</i></span><span><b>Métadonnées</b><small>files.get — nom, taille, type, durée</small><span class="detail"></span></span><span class="ms"></span></li>
+        <li class="step"><span class="ic"><i>3</i></span><span><b>Flux partiel</b><small>Range bytes=0-1023 → réponse 206 attendue</small><span class="detail"></span></span><span class="ms"></span></li>
+        <li class="step"><span class="ic"><i>4</i></span><span><b>En-têtes &amp; CORS</b><small>Content-Type, Accept-Ranges, Content-Range</small><span class="detail"></span></span><span class="ms"></span></li>
+        <li class="step"><span class="ic"><i>5</i></span><span><b>Projection</b><small>Lecture réelle dans le player</small><span class="detail"></span></span><span class="ms"></span></li>
+      </ol>
+
+      <div class="meta" id="meta">
+        <div class="filetitle" id="fTitle"></div>
+        <div class="chips">
+          <span class="chip"><em>Type</em><b id="fType">—</b></span>
+          <span class="chip"><em>Taille</em><b id="fSize">—</b></span>
+          <span class="chip"><em>Résolution</em><b id="fRes">—</b></span>
+          <span class="chip"><em>Durée</em><b id="fDur">—</b></span>
+          <span class="chip"><em>Modifié</em><b id="fMod">—</b></span>
+        </div>
+        <div class="urlbox" id="urlbox">
+          <code id="urlText"></code>
+          <a class="mini" id="urlOpen" target="_blank" rel="noopener">Ouvrir ↗</a>
+          <button class="mini" id="copy">Copier</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Projection</h2>
+      <div class="player">
+        <video id="video" controls playsinline preload="metadata"></video>
+        <div class="idle" id="idle"><div><div class="glyph">▶</div><p>En attente du flux…</p></div></div>
+      </div>
+      <div class="pbar">
+        <span class="state" id="vState">Inactif</span>
+        <span class="time" id="vTime">0:00 / 0:00</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="loghead"><h2 style="margin:0">Journal</h2><button class="mini" id="clearLog">Vider</button></div>
+      <div class="log" id="log" aria-live="polite"></div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <span class="tip">Codec sûr : <code>MP4 H.264 + AAC</code> ou WebM</span>
+  <span class="tip">Démarrage instantané : <code>ffmpeg -i in.mp4 -c copy -movflags +faststart out.mp4</code></span>
+  <span class="tip">Partage requis : <code>Tous les utilisateurs disposant du lien</code></span>
+</footer>
+
+<script>
+(function(){
+"use strict";
+const $ = (id) => document.getElementById(id);
+const video = $("video"), logEl = $("log");
+const stepEls = Array.from(document.querySelectorAll(".step"));
+const state = { running:false, controller:null, timeout:null, settled:false, mediaUrl:"" };
+
+/* ---------- préférences ---------- */
+function pref(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(_){ return null; } }
+$("key").value = pref("rc_key") || "";
+$("link").value = pref("rc_link") || "";
+const savedMode = pref("rc_mode");
+if(savedMode === "sw"){ document.querySelector('input[value="sw"]').checked = true; }
+function syncModes(){
+  $("mDirect").classList.toggle("sel", document.querySelector('input[value="direct"]').checked);
+  $("mSw").classList.toggle("sel", document.querySelector('input[value="sw"]').checked);
+}
+document.querySelectorAll('input[name="mode"]').forEach(r => r.addEventListener("change", () => { syncModes(); pref("rc_mode", r.value); }));
+syncModes();
+$("key").addEventListener("input", () => pref("rc_key", $("key").value.trim()));
+$("link").addEventListener("input", () => pref("rc_link", $("link").value.trim()));
+$("eye").addEventListener("click", () => { const k=$("key"); k.type = k.type==="password" ? "text" : "password"; });
+
+/* ---------- journal ---------- */
+function log(level, msg){
+  const d = document.createElement("div");
+  const t = document.createElement("span");
+  t.className = "t"; t.textContent = new Date().toLocaleTimeString("fr-FR");
+  const m = document.createElement("span");
+  m.className = level; m.textContent = msg;
+  d.append(t, m); logEl.appendChild(d);
+  while(logEl.children.length > 300) logEl.removeChild(logEl.firstChild);
+  logEl.scrollTop = logEl.scrollHeight;
+}
+$("clearLog").addEventListener("click", () => { logEl.innerHTML = ""; });
+
+/* ---------- statut global ---------- */
+function setStatus(cls, text){ $("status").className = "pill " + cls; $("statusText").textContent = text; }
+
+/* ---------- étapes ---------- */
+function setStep(i, cls, ms, detail){
+  const el = stepEls[i];
+  el.className = "step" + (cls ? " " + cls : "");
+  el.querySelector(".ms").textContent = ms != null ? Math.round(ms) + " ms" : "";
+  el.querySelector(".detail").textContent = detail || "";
+}
+function resetSteps(){ stepEls.forEach((_,i) => setStep(i, "")); }
+
+/* ---------- utilitaires ---------- */
+function extractId(raw){
+  const s = (raw || "").trim();
+  let m = s.match(/\/d\/([A-Za-z0-9_-]{20,})/); if(m) return m[1];
+  m = s.match(/[?&]id=([A-Za-z0-9_-]{20,})/); if(m) return m[1];
+  if(/^[A-Za-z0-9_-]{20,}$/.test(s)) return s;
+  return null;
+}
+function fmtBytes(n){
+  n = Number(n); if(!isFinite(n)) return "—";
+  const u = ["o","Ko","Mo","Go","To"]; let i = 0;
+  while(n >= 1024 && i < u.length-1){ n /= 1024; i++; }
+  return n.toFixed(n >= 10 || i === 0 ? 0 : 1) + " " + u[i];
+}
+function fmtTime(s){
+  s = Math.max(0, Math.floor(s || 0));
+  const h = Math.floor(s/3600), m = Math.floor((s%3600)/60), sec = s%60;
+  return (h ? h + ":" + String(m).padStart(2,"0") : m) + ":" + String(sec).padStart(2,"0");
+}
+function errFr(status, detail){
+  const d = (detail || "").toLowerCase();
+  if(status === 400 || d.includes("api key not valid")) return "Clé API invalide — vérifie la clé dans Google Cloud.";
+  if(status === 404) return "Fichier introuvable — ID erroné ou fichier supprimé.";
+  if(status === 403){
+    if(d.includes("quota")) return "Quota Google dépassé — réessaie plus tard.";
+    if(d.includes("referer") || d.includes("referrer")) return "Restriction de clé : ajoute https://mikefri-studio.github.io/* (ou teste sans restriction).";
+    if(d.includes("has not been used") || d.includes("disabled")) return "Google Drive API non activée dans le projet.";
+    return "Accès refusé — partage le fichier en « Tous les utilisateurs disposant du lien ».";
+  }
+  return "Erreur " + status + (detail ? " — " + detail : "");
+}
+async function apiError(res){
+  let detail = "";
+  try{ const j = await res.json(); detail = (j.error && j.error.message) || ""; }catch(_){}
+  return errFr(res.status, detail);
+}
+
+/* ---------- player ---------- */
+function vState(cls, text){ $("vState").className = "state" + (cls ? " " + cls : ""); $("vState").textContent = text; }
+function applyOpts(){ video.muted = $("optMute").checked; video.loop = $("optLoop").checked; }
+$("optMute").addEventListener("change", applyOpts);
+$("optLoop").addEventListener("change", applyOpts);
+applyOpts();
+
+video.addEventListener("loadedmetadata", () => {
+  $("vTime").textContent = "0:00 / " + fmtTime(video.duration);
+  log("ok", "Métadonnées vidéo reçues — durée " + fmtTime(video.duration) + ", " + video.videoWidth + "×" + video.videoHeight + ".");
+});
+video.addEventListener("timeupdate", () => { $("vTime").textContent = fmtTime(video.currentTime) + " / " + fmtTime(video.duration); });
+video.addEventListener("canplay", () => {
+  $("idle").classList.add("hide"); vState("play", "Prêt à lire");
+  settle(true);
+});
+video.addEventListener("playing", () => { vState("play", "Lecture"); log("ok", "Lecture en cours."); });
+video.addEventListener("waiting", () => { vState("buf", "Buffering…"); log("warn", "Mise en mémoire tampon…"); });
+video.addEventListener("ended", () => vState("", "Terminé"));
+video.addEventListener("error", () => {
+  const codes = {1:"Lecture interrompue.",2:"Erreur réseau — flux coupé ou quota.",3:"Décodage impossible — codec non supporté (passe en H.264/AAC).",4:"Source illisible — ID/clé/partage, ou service worker inactif."};
+  const msg = (video.error && codes[video.error.code]) || "Erreur inconnue.";
+  vState("bad", "Erreur"); log("error", "Player : " + msg);
+  setStep(4, "fail", null, msg); settle(false);
+});
+
+function settle(ok){
+  if(state.settled) return;
+  state.settled = true;
+  clearTimeout(state.timeout);
+  if(ok){ setStep(4, "ok"); setStatus("ok", "Succès"); log("ok", "Diagnostic complet : la chaîne Google Drive fonctionne. ✔"); }
+  else { setStatus("fail", "Échec"); }
+  state.running = false; $("run").disabled = false;
+}
+
+/* ---------- diagnostic ---------- */
+async function run(){
+  if(state.running) return;
+  if(state.controller) state.controller.abort();
+  state.controller = new AbortController();
+  const signal = state.controller.signal;
+  state.running = true; state.settled = false;
+  $("run").disabled = true;
+  resetSteps(); $("meta").classList.remove("show"); $("urlbox").classList.remove("show");
+  video.pause(); video.removeAttribute("src"); video.load();
+  $("idle").classList.remove("hide"); vState("", "Chargement…");
+  setStatus("run", "Diagnostic…");
+  log("sys", "── Nouveau diagnostic ──");
+
+  const key = $("key").value.trim();
+  if(!key){ $("key").classList.add("err"); setTimeout(()=>$("key").classList.remove("err"),400); log("error","Clé API manquante."); setStatus("fail","Échec"); state.running=false; $("run").disabled=false; return; }
+
+  /* 1 — ID */
+  let t0 = performance.now();
+  const id = extractId($("link").value);
+  if(!id){ setStep(0,"fail",null,"Impossible d'extraire un ID valide du lien."); log("error","ID introuvable dans le lien fourni."); setStatus("fail","Échec"); state.running=false; $("run").disabled=false; return; }
+  setStep(0,"ok",performance.now()-t0); log("info","ID détecté : " + id);
+
+  const base = "https://www.googleapis.com/drive/v3/files/" + id;
+  const mediaUrl = base + "?alt=media&supportsAllDrives=true&key=" + encodeURIComponent(key);
+  state.mediaUrl = mediaUrl;
+
+  try{
+    /* 2 — métadonnées */
+    setStep(1,"run"); t0 = performance.now();
+    const metaRes = await fetch(base + "?fields=id,name,mimeType,size,videoMediaMetadata,modifiedTime&supportsAllDrives=true&key=" + encodeURIComponent(key), { signal });
+    if(!metaRes.ok){ const m = await apiError(metaRes); setStep(1,"fail",performance.now()-t0,m); log("error","Métadonnées : " + m); settle(false); return; }
+    const meta = await metaRes.json();
+    setStep(1,"ok",performance.now()-t0);
+    $("fTitle").textContent = meta.name || id;
+    $("fType").textContent = meta.mimeType || "—";
+    $("fSize").textContent = fmtBytes(meta.size);
+    const vm = meta.videoMediaMetadata || {};
+    $("fRes").textContent = (vm.width && vm.height) ? vm.width + "×" + vm.height : "—";
+    $("fDur").textContent = vm.durationMillis ? fmtTime(vm.durationMillis/1000) : "—";
+    $("fMod").textContent = meta.modifiedTime ? new Date(meta.modifiedTime).toLocaleDateString("fr-FR") : "—";
+    $("meta").classList.add("show");
+    log("ok","Fichier : " + (meta.name||id) + " (" + fmtBytes(meta.size) + ", " + (meta.mimeType||"?") + ").");
+    if(meta.mimeType && !/video\/(mp4|webm)/.test(meta.mimeType) && meta.mimeType !== "application/octet-stream"){
+      log("warn","Type " + meta.mimeType + " : lecture native incertaine — privilégie MP4 H.264/AAC.");
+    }
+
+    /* 3 — flux partiel */
+    setStep(2,"run"); t0 = performance.now();
+    const probe = await fetch(mediaUrl, { headers:{ Range:"bytes=0-1023" }, signal });
+    const ms3 = performance.now()-t0;
+    if(!probe.ok){ const m = await apiError(probe); setStep(2,"fail",ms3,m); log("error","Flux : " + m); settle(false); return; }
+    const buf = await probe.arrayBuffer();
+    if(probe.status === 206){ setStep(2,"ok",ms3); log("ok","206 Partial Content — " + buf.byteLength + " octets reçus, seek supporté."); }
+    else { setStep(2,"warn",ms3,"Réponse 200 au lieu de 206 : avance/retour possiblement limités."); log("warn","200 OK (" + buf.byteLength + " octets) — Range non honoré sur cette requête."); }
+
+    /* 4 — en-têtes */
+    const ct = probe.headers.get("content-type") || "?";
+    const ar = probe.headers.get("accept-ranges") || "absent";
+    const cr = probe.headers.get("content-range") || "absent";
+    setStep(3,"ok",0);
+    log("info","Content-Type: " + ct + " · Accept-Ranges: " + ar + " · Content-Range: " + cr);
+    log("ok","CORS validé : les octets ont été lus depuis cette origine.");
+    $("urlText").textContent = mediaUrl;
+    $("urlOpen").href = mediaUrl;
+    $("urlbox").classList.add("show");
+
+    /* 5 — lecture */
+    setStep(4,"run");
+    const mode = document.querySelector('input[name="mode"]:checked').value;
+    if(mode === "sw" && !navigator.serviceWorker.controller){
+      const m = "Service worker non contrôlant — recharge la page (Ctrl+Maj+R) puis relance.";
+      setStep(4,"fail",null,m); log("error",m); settle(false); return;
+    }
+    applyOpts();
+    video.src = mode === "sw" ? "drive/" + id : mediaUrl;
+    video.load();
+    log("sys","Lecture via " + (mode === "sw" ? "service worker (drive/" + id + ")" : "URL directe googleapis.com") + "…");
+    if($("optAuto").checked){ video.play().catch(() => log("warn","Lecture auto bloquée — clique sur ▶ dans le player.")); }
+    state.timeout = setTimeout(() => {
+      if(!state.settled){ const m = "Délai dépassé (20 s) — fichier lourd, quota, ou codec non supporté."; setStep(4,"fail",null,m); log("error",m); settle(false); }
+    }, 20000);
+  }catch(err){
+    if(err.name === "AbortError"){ log("warn","Diagnostic interrompu."); state.running=false; $("run").disabled=false; setStatus("","Prêt"); return; }
+    log("error","Réseau/CORS : " + err.message);
+    const cur = stepEls.findIndex(s => s.classList.contains("run"));
+    if(cur >= 0) setStep(cur,"fail",null,"Requête bloquée : " + err.message);
+    settle(false);
+  }
+}
+$("run").addEventListener("click", run);
+
+/* ---------- réinitialiser ---------- */
+$("reset").addEventListener("click", () => {
+  if(state.controller) state.controller.abort();
+  clearTimeout(state.timeout);
+  state.running = false; state.settled = false;
+  $("run").disabled = false;
+  video.pause(); video.removeAttribute("src"); video.load();
+  $("idle").classList.remove("hide"); vState("", "Inactif"); $("vTime").textContent = "0:00 / 0:00";
+  resetSteps(); $("meta").classList.remove("show"); $("urlbox").classList.remove("show");
+  setStatus("", "Prêt"); log("sys","Réinitialisé.");
+});
+
+/* ---------- copie ---------- */
+$("copy").addEventListener("click", async () => {
+  try{ await navigator.clipboard.writeText(state.mediaUrl); }
+  catch(_){
+    const ta = document.createElement("textarea"); ta.value = state.mediaUrl;
+    document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
+  }
+  $("copy").textContent = "Copié ✓"; setTimeout(() => $("copy").textContent = "Copier", 1500);
+});
+
+/* ---------- service worker ---------- */
+function swCheck(){
+  const dot = $("swdot");
+  if(!("serviceWorker" in navigator)){ dot.className = "swdot"; dot.innerHTML = "<i></i>Service worker : non supporté"; return; }
+  navigator.serviceWorker.getRegistration().then(reg => {
+    const on = !!(reg && reg.active && navigator.serviceWorker.controller);
+    dot.className = "swdot" + (on ? " on" : "");
+    dot.innerHTML = "<i></i>Service worker : " + (on ? "actif — mode drive/ID disponible" : "inactif sur cette page — recharge le site");
+  }).catch(() => { dot.className = "swdot"; dot.innerHTML = "<i></i>Service worker : inconnu"; });
+}
+if("serviceWorker" in navigator){ navigator.serviceWorker.addEventListener("controllerchange", swCheck); }
+swCheck();
+
+if(location.protocol === "file:"){ log("warn","Page ouverte en file:// — ouvre-la via https://mikefri-studio.github.io/player/drive-test.html pour un test valide."); }
+log("sys","Console prête. Colle un lien Drive, ta clé API, puis lance le diagnostic.");
+})();
+</script>
+</body>
+</html>
