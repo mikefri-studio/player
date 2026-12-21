@@ -128,6 +128,7 @@ main{position:relative;z-index:2;max-width:1400px;margin:0 auto;padding:calc(var
 .player video{flex:1;width:100%;min-height:0;background:#000;object-fit:contain}
 .ptop{position:absolute;top:0;left:0;right:0;padding:18px 22px;display:flex;align-items:center;gap:14px;background:linear-gradient(180deg,rgba(0,0,0,.8),transparent);transition:opacity .3s;z-index:3}
 .ptop h2{font-family:var(--display);font-weight:600;font-size:clamp(15px,2.4vw,22px);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pindex{font-family:var(--mono);font-size:11px;color:var(--cyan);background:rgba(13,16,23,.7);border:1px solid rgba(43,217,254,.35);border-radius:99px;padding:5px 11px;white-space:nowrap;flex:none}
 .pnav{display:flex;gap:8px}
 .pib{background:rgba(13,16,23,.7);border:1px solid var(--line);color:var(--ink);width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:15px;transition:.2s;flex:none}
 .pib:hover{border-color:var(--cyan);color:var(--cyan)}
@@ -160,11 +161,11 @@ main{position:relative;z-index:2;max-width:1400px;margin:0 auto;padding:calc(var
 .pnext.show{display:block;animation:rise .3s both}
 .pnext .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--cyan);text-transform:uppercase}
 .pnext h3{font-family:var(--display);font-weight:900;font-size:20px;margin:8px 0 4px;line-height:1.25;word-break:break-word}
-.pnext .cnt{font-size:12px;color:var(--muted)}
+.pnext .cnt{font-size:12px;color:var(--muted);line-height:1.5}
 .pnext .cnt b{color:var(--ink);font-family:var(--mono)}
 .pnext .track{height:4px;border-radius:99px;background:var(--raised);overflow:hidden;margin:14px 0}
 .pnext .track i{display:block;height:100%;width:100%;background:var(--spectrum);transition:width 1s linear}
-.pnext .row{display:flex;gap:9px}
+.pnext .row{display:flex;gap:9px;margin-top:14px}
 .pnext .row .hbtn{flex:1;text-align:center}
 .pspin{position:absolute;inset:0;display:none;place-items:center;z-index:2;pointer-events:none}
 .pspin.show{display:grid}
@@ -188,6 +189,7 @@ main{position:relative;z-index:2;max-width:1400px;margin:0 auto;padding:calc(var
   .ptop,.pctl{padding-left:14px;padding-right:14px}
   .keypop{right:14px}
   .pswitch{font-size:10px}
+  .pindex{font-size:10px;padding:4px 9px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -257,6 +259,7 @@ main{position:relative;z-index:2;max-width:1400px;margin:0 auto;padding:calc(var
   <div class="ptop">
     <button class="pib" id="pClose" title="Fermer (Échap)">✕</button>
     <h2 id="pTitle"></h2>
+    <span class="pindex" id="pIndex"></span>
     <div class="pnav">
       <button class="pib" id="pPrev" title="Film précédent (P)">⏮</button>
       <button class="pib" id="pNext" title="Film suivant (N)">⏭</button>
@@ -268,10 +271,10 @@ main{position:relative;z-index:2;max-width:1400px;margin:0 auto;padding:calc(var
     <button class="no" id="presumeNo">Depuis le début</button>
   </div>
   <div class="pnext" id="pnext">
-    <div class="lbl">Film suivant</div>
+    <div class="lbl" id="pnextLbl">Film suivant</div>
     <h3 id="pnextTitle"></h3>
-    <div class="cnt">Lecture automatique dans <b id="pnextCount">5</b> s</div>
-    <div class="track"><i id="pnextBar"></i></div>
+    <div class="cnt" id="pnextCnt">Lecture automatique dans <b id="pnextCount">5</b> s</div>
+    <div class="track" id="pnextTrack"><i id="pnextBar"></i></div>
     <div class="row">
       <button class="hbtn add" id="pnextNow">Lire maintenant</button>
       <button class="hbtn" id="pnextCancel">Annuler</button>
@@ -297,7 +300,8 @@ main{position:relative;z-index:2;max-width:1400px;margin:0 auto;padding:calc(var
       <input type="range" class="pvol" id="pVol" min="0" max="1" step="0.05" value="0.9" aria-label="Volume">
       <div class="spacer"></div>
       <label class="pswitch" title="Passer automatiquement au film suivant à la fin"><input type="checkbox" id="pChain"><span class="psw"></span>Enchaîner</label>
-      <label class="pswitch" title="Relire ce film en boucle"><input type="checkbox" id="pLoop"><span class="psw"></span>Boucle</label>
+      <label class="pswitch" title="Repartir du premier film quand la liste est terminée"><input type="checkbox" id="pListLoop"><span class="psw"></span>Boucle liste</label>
+      <label class="pswitch" title="Relire ce film en boucle"><input type="checkbox" id="pLoop"><span class="psw"></span>Boucle film</label>
       <select class="psel" id="pSpeed" title="Vitesse">
         <option value="0.5">0.5×</option><option value="0.75">0.75×</option>
         <option value="1" selected>1×</option><option value="1.25">1.25×</option>
@@ -327,7 +331,7 @@ const driveId=s=>s.slice(6);
 const extractId=raw=>{const s=(raw||"").trim();let m=s.match(/\/d\/([A-Za-z0-9_-]{20,})/);if(m)return m[1];m=s.match(/[?&]id=([A-Za-z0-9_-]{20,})/);if(m)return m[1];return /^[A-Za-z0-9_-]{20,}$/.test(s)?s:null};
 const driveUrl=id=>"https://www.googleapis.com/drive/v3/files/"+id+"?alt=media&supportsAllDrives=true&key="+encodeURIComponent(S.key);
 
-const S={base:[],added:store.get("rc_added",[]),removed:new Set(store.get("rc_removed",[])),favs:new Set(store.get("rc_favs",[])),order:store.get("rc_order",[]),pos:store.get("rc_pos",{}),meta:store.get("rc_meta",{}),key:readKey(),q:"",filter:"all",sort:"added",current:null,visible:[],drawerId:null,forceSw:false,chain:store.get("rc_chain",true),loop:store.get("rc_loop",false)};
+const S={base:[],added:store.get("rc_added",[]),removed:new Set(store.get("rc_removed",[])),favs:new Set(store.get("rc_favs",[])),order:store.get("rc_order",[]),pos:store.get("rc_pos",{}),meta:store.get("rc_meta",{}),key:readKey(),q:"",filter:"all",sort:"added",current:null,visible:[],drawerId:null,forceSw:false,chain:store.get("rc_chain",true),listLoop:store.get("rc_listloop",true),loop:store.get("rc_loop",false)};
 
 function playableSrc(f){
   if(srcKind(f.src)==="drive"&&S.key&&!S.forceSw)return driveUrl(driveId(f.src));
@@ -370,6 +374,7 @@ function render(){
   $("count").textContent=list.length+" film"+(list.length>1?"s":"");
   $("empty").hidden=list.length>0;
   $("emptyMsg").textContent=library().length===0?"Ton catalogue est vide. Ajoute ton premier film Drive.":"Aucun film ne correspond à cette recherche.";
+  if(S.current)markIndex();
 }
 function updateCard(id){
   const el=document.querySelector(`.card-f[data-id="${id}"]`);if(!el)return;
@@ -504,6 +509,10 @@ let scrub=false,idleT=null,lastSave=0,resumeT=0;
 let chainTimer=null,chainLeft=0,chainTarget=null;
 const CHAIN_DELAY=5;
 
+function markIndex(){
+  const i=S.visible.findIndex(f=>f.id===S.current?.id);
+  $("pIndex").textContent=i>=0?("Film "+(i+1)+" / "+S.visible.length):"—";
+}
 function cancelChain(){
   if(chainTimer){clearInterval(chainTimer);chainTimer=null}
   chainTarget=null;
@@ -511,26 +520,46 @@ function cancelChain(){
 }
 function startChain(){
   const i=S.visible.findIndex(f=>f.id===S.current?.id);
-  const n=i>=0?S.visible[i+1]:null;
-  if(!n){toast("Fin du catalogue — plus de film suivant.");return}
+  let n=i>=0?S.visible[i+1]:null;
+  let wrapped=false;
+  if(!n&&S.listLoop&&S.visible.length){n=S.visible[0];wrapped=true}
+  if(!n){showEndCard();return}
   chainTarget=n;chainLeft=CHAIN_DELAY;
+  $("pnextLbl").textContent=wrapped?(S.visible.length>1?"Reprise de la liste":"Relecture du film"):"Film suivant";
   $("pnextTitle").textContent=titleOf(n);
-  $("pnextCount").textContent=chainLeft;
+  $("pnextCnt").innerHTML='Lecture automatique dans <b id="pnextCount">'+chainLeft+'</b> s';
+  $("pnextTrack").style.display="";
   $("pnextBar").style.width="100%";
+  $("pnextNow").textContent="Lire maintenant";
+  $("pnextCancel").textContent="Annuler";
   $("pnext").classList.add("show");
   player.classList.remove("idle");
   chainTimer=setInterval(()=>{
     chainLeft--;
-    $("pnextCount").textContent=Math.max(chainLeft,0);
+    const c=$("pnextCount");if(c)c.textContent=Math.max(chainLeft,0);
     $("pnextBar").style.width=(Math.max(chainLeft,0)/CHAIN_DELAY*100)+"%";
     if(chainLeft<=0){const t=chainTarget;cancelChain();if(t)openPlayer(t)}
   },1000);
 }
+function showEndCard(){
+  if(!S.visible.length){toast("Catalogue vide.");return}
+  chainTarget=S.visible[0];
+  $("pnextLbl").textContent="Fin du catalogue";
+  $("pnextTitle").textContent="Tous les films ont été lus.";
+  $("pnextCnt").textContent="Active « Boucle liste » pour repartir automatiquement du premier film.";
+  $("pnextTrack").style.display="none";
+  $("pnextNow").textContent="Recommencer la liste";
+  $("pnextCancel").textContent="Rester ici";
+  $("pnext").classList.add("show");
+  player.classList.remove("idle");
+}
 $("pnextNow").onclick=()=>{const t=chainTarget;cancelChain();if(t)openPlayer(t)};
 $("pnextCancel").onclick=()=>{cancelChain();toast("Enchaînement annulé.")};
 $("pChain").checked=S.chain;
+$("pListLoop").checked=S.listLoop;
 $("pLoop").checked=S.loop;
 $("pChain").addEventListener("change",e=>{S.chain=e.target.checked;store.set("rc_chain",S.chain);if(!S.chain)cancelChain()});
+$("pListLoop").addEventListener("change",e=>{S.listLoop=e.target.checked;store.set("rc_listloop",S.listLoop);toast(S.listLoop?"Boucle liste activée — retour au premier film.":"Boucle liste désactivée — arrêt au dernier film.")});
 $("pLoop").addEventListener("change",e=>{S.loop=e.target.checked;store.set("rc_loop",S.loop);pv.loop=S.loop;if(S.loop)cancelChain()});
 
 function savePos(){if(pv.ended)return;if(S.current&&pv.duration&&pv.currentTime>5){S.pos[S.current.id]={t:pv.currentTime,d:pv.duration};store.set("rc_pos",S.pos)}}
@@ -546,6 +575,7 @@ function openPlayer(f,at,forceSw){
   cancelChain();
   S.current=f;S.forceSw=!!forceSw;
   $("pTitle").textContent=titleOf(f);
+  markIndex();
   $("perr").classList.remove("show");$("presume").classList.remove("show");
   $("pAlt").hidden=!(srcKind(f.src)==="drive"&&!S.forceSw);
   $("pspin").classList.add("show");
@@ -603,7 +633,16 @@ $("pSpeed").addEventListener("change",e=>pv.playbackRate=Number(e.target.value))
 $("pFull").onclick=()=>{document.fullscreenElement?document.exitFullscreen().catch(()=>{}):player.requestFullscreen?.().catch(()=>{})};
 if(!document.pictureInPictureEnabled)$("pPip").style.display="none";
 $("pPip").onclick=()=>{document.pictureInPictureElement?document.exitPictureInPicture().catch(()=>{}):pv.requestPictureInPicture?.().catch(()=>{})};
-function step(d){const i=S.visible.findIndex(f=>f.id===S.current?.id);const n=S.visible[i+d];if(n){savePos();openPlayer(n)}else toast(d>0?"Dernier film du catalogue.":"Premier film du catalogue.")}
+function step(d){
+  if(!S.visible.length){toast("Catalogue vide.");return}
+  let i=S.visible.findIndex(f=>f.id===S.current?.id);
+  let j=i<0?(d>0?0:S.visible.length-1):i+d;
+  if(j<0||j>=S.visible.length){
+    if(S.listLoop){j=(j+S.visible.length)%S.visible.length;toast(j===0?"Retour au début de la liste.":"Retour à la fin de la liste.")}
+    else{toast(d>0?"Dernier film du catalogue.":"Premier film du catalogue.");return}
+  }
+  savePos();openPlayer(S.visible[j]);
+}
 $("pNext").onclick=()=>step(1);$("pPrev").onclick=()=>step(-1);
 $("presumeYes").onclick=()=>{if(S.current&&S.pos[S.current.id]){pv.currentTime=S.pos[S.current.id].t}$("presume").classList.remove("show")};
 $("presumeNo").onclick=()=>{pv.currentTime=0;clearPos();$("presume").classList.remove("show")};
