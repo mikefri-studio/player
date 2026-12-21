@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0B0704">
+<title>Rainbow Cinema — Coupe-circuit Google</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0B0704;--surface:#150E07;--raised:#1F1509;--line:#3A2A12;
+  --ink:#FBF3E6;--muted:#C0A883;--faint:#8A7355;
+  --ember:#FF7A18;--amber:#FFC53D;--red:#FF3B5C;--green:#3DDC84;
+  --cyan:#2BD9FE;--blue:#4D7CFE;--violet:#A46BFF;--magenta:#FF4FD8;
+  --spectrum:linear-gradient(90deg,var(--red),var(--ember),var(--amber),var(--green),var(--cyan),var(--blue),var(--violet),var(--magenta));
+  --halt:linear-gradient(120deg,var(--red),var(--ember) 55%,var(--amber));
+  --mono:'JetBrains Mono',ui-monospace,monospace;--ui:'Space Grotesk',system-ui,sans-serif;--display:'Fraunces',Georgia,serif;
+  --head:64px;
+}
+*{margin:0;padding:0;box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--ember) var(--surface)}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:var(--surface);border-left:1px solid var(--line)}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--ember),var(--red));border-radius:8px;border:2px solid var(--surface)}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--amber),var(--magenta))}
+body{background:var(--bg);color:var(--ink);font-family:var(--ui);min-height:100vh;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:-20%;z-index:0;pointer-events:none;
+  background:radial-gradient(680px 460px at 8% 2%,rgba(255,122,24,.16),transparent 62%),
+             radial-gradient(720px 520px at 94% 14%,rgba(255,59,92,.12),transparent 62%),
+             radial-gradient(560px 440px at 44% 106%,rgba(255,197,61,.08),transparent 62%);
+  animation:drift 30s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(3%,2%) scale(1.05)}}
+body::after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.06;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+header{position:fixed;top:0;left:0;right:0;z-index:60;background:rgba(11,7,4,.9);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+header::after{content:"";display:block;height:2px;background:var(--spectrum);background-size:200% 100%;animation:beam 11s linear infinite}
+@keyframes beam{to{background-position:200% 0}}
+.bar{max-width:1340px;margin:0 auto;min-height:64px;padding:10px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:700;font-size:17px;letter-spacing:.14em;white-space:nowrap}
+.brand b:nth-child(1){color:var(--red)}.brand b:nth-child(2){color:var(--ember)}.brand b:nth-child(3){color:var(--amber)}.brand b:nth-child(4){color:var(--green)}.brand b:nth-child(5){color:var(--cyan)}.brand b:nth-child(6){color:var(--blue)}.brand b:nth-child(7){color:var(--violet)}
+.tag{font-size:12px;color:var(--amber);border:1px solid rgba(255,197,61,.4);padding:5px 12px;border-radius:99px;background:rgba(255,197,61,.07)}
+.spacer{flex:1}
+.pill{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:var(--surface)}
+.led{width:8px;height:8px;border-radius:50%;background:var(--faint);flex:none}
+.pill.halt .led{background:var(--red);box-shadow:0 0 12px var(--red);animation:blink 1.4s infinite}
+.pill.wait .led{background:var(--amber);box-shadow:0 0 10px var(--amber)}
+.pill.ok .led{background:var(--green);box-shadow:0 0 10px var(--green)}
+.pill.run .led{background:var(--cyan);animation:blink .8s infinite}
+@keyframes blink{50%{opacity:.25}}
+.hbtn{border:1px solid var(--line);background:var(--raised);color:var(--muted);border-radius:99px;padding:8px 14px;font-size:12px;font-weight:600;cursor:pointer;transition:.2s;text-decoration:none;white-space:nowrap;font-family:var(--ui)}
+.hbtn:hover{color:var(--amber);border-color:var(--amber)}
+.hbtn.stop{background:var(--halt);color:#180A02;border:none;font-weight:700}
+.hbtn.stop:hover{filter:brightness(1.12);color:#180A02}
+.hbtn.go{background:linear-gradient(120deg,var(--green),var(--cyan));color:#04140C;border:none;font-weight:700}
+.hbtn.go:hover{filter:brightness(1.12);color:#04140C}
+.hbtn:disabled{opacity:.42;cursor:not-allowed;filter:none}
+main{position:relative;z-index:2;max-width:1340px;margin:0 auto;padding:calc(var(--head) + 26px) 22px 70px}
+.alarm{position:relative;border:1px solid rgba(255,122,24,.42);border-radius:22px;overflow:hidden;margin-bottom:22px;
+  background:linear-gradient(135deg,rgba(255,122,24,.14),rgba(255,59,92,.07) 55%,var(--surface));animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
+.alarm::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--halt)}
+.alarm .stripes{position:absolute;inset:0;pointer-events:none;opacity:.05;
+  background:repeating-linear-gradient(45deg,var(--amber) 0 14px,transparent 14px 28px)}
+.alarm .in{position:relative;padding:26px 28px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center}
+.alarm .k{font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--amber)}
+.alarm h1{font-family:var(--display);font-weight:900;font-size:clamp(25px,3.8vw,42px);line-height:1.1;margin:8px 0 10px;max-width:24ch}
+.alarm p{font-size:13.5px;color:var(--muted);line-height:1.7;max-width:70ch}
+.clock{text-align:center;background:rgba(11,7,4,.6);border:1px solid var(--line);border-radius:18px;padding:18px 24px;min-width:212px}
+.clock .cl{font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint)}
+.clock .cv{font-family:var(--mono);font-weight:600;font-size:clamp(30px,4.6vw,46px);line-height:1.1;margin:6px 0 2px;color:var(--amber);font-variant-numeric:tabular-nums}
+.clock.idle .cv{color:var(--faint)}
+.clock.done .cv{color:var(--green)}
+.clock .cs{font-size:11px;color:var(--faint)}
+.cols{display:grid;grid-template-columns:400px minmax(0,1fr);gap:22px;align-items:start}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;animation:rise .55s cubic-bezier(.2,.8,.2,1) both}
+.card+.card{margin-top:22px}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+h2{font-family:var(--display);font-weight:600;font-size:20px;margin-bottom:6px;display:flex;align-items:center;gap:10px}
+h2::before{content:"";width:14px;height:3px;border-radius:2px;background:var(--halt);flex:none}
+.sub{font-size:12px;color:var(--faint);margin-bottom:18px;line-height:1.6}
+.lb{display:block;font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;margin:16px 0 7px}
+.lb:first-of-type{margin-top:0}
+select{width:100%;background:var(--raised);border:1px solid var(--line);border-radius:10px;color:var(--ink);font-family:var(--ui);font-size:13px;padding:11px 12px;cursor:pointer}
+select:focus{outline:none;border-color:var(--amber);box-shadow:0 0 0 3px rgba(255,197,61,.15)}
+.presets{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.pre{border:1px solid var(--line);background:var(--raised);color:var(--muted);border-radius:10px;padding:10px 4px;font-family:var(--mono);font-size:12px;font-weight:600;cursor:pointer;transition:.2s}
+.pre:hover{border-color:var(--ember);color:var(--amber);transform:translateY(-1px)}
+.pre.on{background:var(--halt);color:#180A02;border-color:transparent}
+.tog{display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:var(--raised);cursor:pointer;transition:.2s;margin-bottom:8px}
+.tog:hover{border-color:var(--faint)}
+.tog.on{border-color:rgba(255,122,24,.5);background:rgba(255,122,24,.07)}
+.tog input{display:none}
+.sw{width:34px;height:19px;border-radius:99px;background:var(--surface);border:1px solid var(--line);position:relative;transition:.2s;flex:none;margin-top:1px}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:var(--faint);transition:.2s}
+.tog input:checked+.sw{background:var(--halt);border-color:transparent}
+.tog input:checked+.sw::after{left:17px;background:#fff}
+.tog .tt{font-size:12.5px;font-weight:600;display:block;line-height:1.35}
+.tog .td{font-size:11px;color:var(--faint);display:block;margin-top:3px;line-height:1.5}
+.acts{display:grid;gap:8px;margin-top:16px}
+.acts .hbtn{width:100%;text-align:center;padding:12px 14px;font-size:13px}
+.netbox{margin-top:16px;border:1px dashed var(--line);border-radius:11px;padding:13px 14px;background:rgba(31,21,9,.5)}
+.netbox b{font-size:12px;color:var(--amber);display:block;margin-bottom:5px}
+.netbox p{font-size:11.5px;color:var(--muted);line-height:1.6}
+.proof{display:grid;gap:8px}
+.prow{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;background:var(--raised);border:1px solid var(--line);border-radius:10px;padding:10px 13px}
+.prow .pn{font-size:12px;color:var(--muted);line-height:1.4}
+.prow .pv{font-family:var(--mono);font-size:12px;color:var(--ink);white-space:nowrap}
+.prow .pz{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--green);white-space:nowrap}
+.verdictbox{margin-top:14px;border-left:3px solid var(--ember);background:rgba(255,122,24,.07);border-radius:0 11px 11px 0;padding:14px 16px}
+.verdictbox b{font-family:var(--display);font-weight:900;font-size:16px;display:block;margin-bottom:6px;line-height:1.3}
+.verdictbox p{font-size:12.5px;color:var(--muted);line-height:1.68}
+.nolist{display:grid;gap:7px}
+.noitem{display:flex;gap:10px;align-items:flex-start;background:var(--raised);border:1px solid var(--line);border-left:3px solid var(--red);border-radius:0 10px 10px 0;padding:10px 13px}
+.noitem .x{color:var(--red);font-weight:700;font-size:13px;flex:none;line-height:1.4}
+.noitem span{font-size:12px;color:var(--muted);line-height:1.6}
+.steps{counter-reset:s;display:grid;gap:10px}
+.step{position:relative;background:var(--raised);border:1px solid var(--line);border-radius:12px;padding:14px 16px 14px 50px}
+.step::before{counter-increment:s;content:counter(s);position:absolute;left:14px;top:14px;width:24px;height:24px;border-radius:50%;background:var(--halt);color:#180A02;font-family:var(--mono);font-size:12px;font-weight:700;display:grid;place-items:center}
+.step b{font-size:13px;display:block;margin-bottom:4px;line-height:1.35}
+.step p{font-size:12px;color:var(--muted);line-height:1.65}
+.step .tagline{display:inline-block;font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:99px;margin-top:7px}
+.step .tagline.fast{color:var(--green);border:1px solid rgba(61,220,132,.45)}
+.step .tagline.slow{color:var(--amber);border:1px solid rgba(255,197,61,.45)}
+.step .tagline.maybe{color:var(--cyan);border:1px solid rgba(43,217,254,.4)}
+.step code{font-family:var(--mono);font-size:11px;color:var(--amber);background:rgba(255,197,61,.09);padding:1px 5px;border-radius:5px}
+.warnkey{border:1px solid rgba(255,59,92,.45);background:rgba(255,59,92,.07);border-radius:12px;padding:14px 16px}
+.warnkey b{font-size:13px;color:var(--red);display:block;margin-bottom:5px}
+.warnkey p{font-size:12px;color:var(--muted);line-height:1.65}
+.warnkey code{font-family:var(--mono);font-size:11px;color:var(--ink);background:rgba(11,7,4,.6);padding:2px 6px;border-radius:5px;word-break:break-all}
+.log{background:#080502;border:1px solid var(--line);border-radius:10px;height:210px;overflow-y:auto;padding:12px;font-family:var(--mono);font-size:11px;line-height:1.85}
+.log div{white-space:pre-wrap;word-break:break-word}
+.log .t{color:var(--faint);margin-right:7px}
+.log .info{color:var(--muted)}.log .ok{color:var(--green)}.log .warn{color:var(--amber)}.log .bad{color:var(--red)}.log .sys{color:var(--cyan)}
+.loghead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+footer{position:relative;z-index:2;max-width:1340px;margin:0 auto;padding:0 22px 50px;display:flex;gap:10px;flex-wrap:wrap}
+.tip{font-size:11px;color:var(--muted);border:1px dashed var(--line);border-radius:99px;padding:7px 14px;background:rgba(21,14,7,.6)}
+.tip code{font-family:var(--mono);color:var(--amber)}
+.toasts{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:140;display:flex;flex-direction:column;gap:8px;align-items:center;width:max-content;max-width:calc(100vw - 32px)}
+.toast{background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:11px 20px;font-size:13px;box-shadow:0 14px 44px rgba(0,0,0,.7);animation:rise .3s both;max-width:100%}
+@media(max-width:1040px){.cols{grid-template-columns:1fr}.alarm .in{grid-template-columns:1fr}.clock{min-width:0}}
+@media(max-width:760px){.bar{padding:10px 14px}main{padding:calc(var(--head) + 20px) 14px 56px}.alarm .in{padding:20px}.card{padding:18px}.presets{grid-template-columns:repeat(2,1fr)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header id="top">
+  <div class="bar">
+    <div class="brand"><b>R</b><b>A</b><b>I</b><b>N</b><b>B</b><b>O</b><b>W</b> CINEMA</div>
+    <div class="tag">Coupe-circuit Google</div>
+    <div class="pill" id="status"><span class="led"></span><span id="statusText">Silence non armé</span></div>
+    <div class="spacer"></div>
+    <a class="hbtn" href="index.html">← Player</a>
+    <a class="hbtn" href="drive-test.html">Diagnostic</a>
+  </div>
+</header>
+
+<main>
+  <section class="alarm">
+    <div class="stripes"></div>
+    <div class="in">
+      <div>
+        <div class="k">Diagnostic confirmé par tes deux captures</div>
+        <h1>Blocage anti-abus en périphérie, pas un quota</h1>
+        <p>La console affiche <strong>0 utilisation</strong> sur 12 000 requêtes/min : tes requêtes n'arrivent jamais jusqu'à l'API Drive. Elles sont arrêtées avant, par le filtre anti-automatisation de Google, sur ton IP. La page « We're sorry » est une page HTML servie à la place de la réponse — ce n'est ni le quota du fichier, ni la clé, ni le partage, ni CORS.</p>
+      </div>
+      <div class="clock idle" id="clock">
+        <div class="cl">Fenêtre de silence</div>
+        <div class="cv" id="clockVal">--:--</div>
+        <div class="cs" id="clockSub">aucune requête interdite</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="cols">
+    <div>
+      <section class="card">
+        <h2>Poste de commande</h2>
+        <p class="sub">Tout s'applique immédiatement. Cette page ne lance aucune requête réseau au chargement.</p>
+
+        <label class="lb" for="dur">Durée du silence</label>
+        <select id="dur">
+          <option value="15">15 minutes — blocage léger</option>
+          <option value="60" selected>1 heure — recommandé</option>
+          <option value="180">3 heures — blocage tenace</option>
+          <option value="360">6 heures — récidive</option>
+          <option value="1440">24 heures — dernier recours</option>
+        </select>
+
+        <label class="lb">Armement rapide</label>
+        <div class="presets">
+          <button class="pre" data-min="15">15 m</button>
+          <button class="pre on" data-min="60">1 h</button>
+          <button class="pre" data-min="180">3 h</button>
+          <button class="pre" data-min="360">6 h</button>
+        </div>
+
+        <label class="lb">Interrupteurs</label>
+        <label class="tog" id="togHalt"><input type="checkbox" id="cbHalt"><span class="sw"></span><span><span class="tt">Armer la fenêtre de silence</span><span class="td">Démarre le compte à rebours et verrouille le bouton de vérification.</span></span></label>
+        <label class="tog" id="togAuto"><input type="checkbox" id="cbAuto"><span class="sw"></span><span><span class="tt">Couper les automatismes du player</span><span class="td">Écrit enchaînement, boucle liste et boucle film sur « off » dans le stockage local.</span></span></label>
+        <label class="tog" id="togSeen"><input type="checkbox" id="cbSeen"><span class="sw"></span><span><span class="tt">J'ai vu la page « We're sorry »</span><span class="td">Rend le verdict certain au lieu d'une simple déduction.</span></span></label>
+        <label class="tog" id="togForce"><input type="checkbox" id="cbForce"><span class="sw"></span><span><span class="tt">Autoriser un test pendant le silence</span><span class="td">Une seule requête, jamais de boucle. À n'utiliser qu'une fois le réseau changé.</span></span></label>
+
+        <div class="acts">
+          <button class="hbtn stop" id="purge">Purger workers et caches</button>
+          <button class="hbtn" id="verify">Vérifier la reprise — 1 requête</button>
+          <button class="hbtn go" id="resume">Lever le silence</button>
+        </div>
+
+        <div class="netbox">
+          <b>Le geste qui débloque vraiment</b>
+          <p>Le blocage suit ton adresse IP publique. Passe en partage de connexion depuis ton téléphone, ou active le mode avion 10 s puis reviens en 4G : tu obtiens une autre IP et la lecture repart sans attendre. Redémarrer la box change souvent l'IP aussi.</p>
+        </div>
+      </section>
+    </div>
+
+    <div>
+      <section class="card">
+        <h2>Ce que prouvent tes captures</h2>
+        <p class="sub">Console Cloud → Drive API → Quotas et limites du système, projet player-drive-video.</p>
+        <div class="proof">
+          <div class="prow"><span class="pn">Previous quota · Requests per minute</span><span class="pv">12 000</span><span class="pz">0 · 0 %</span></div>
+          <div class="prow"><span class="pn">Units per minute</span><span class="pv">1 000 000</span><span class="pz">0 · 0 %</span></div>
+          <div class="prow"><span class="pn">Requests per minute per user</span><span class="pv">12 000</span><span class="pz">aucune donnée</span></div>
+          <div class="prow"><span class="pn">Units per minute per user</span><span class="pv">325 000</span><span class="pz">aucune donnée</span></div>
+          <div class="prow"><span class="pn">Utilisation &gt; 90 % · pic sur 7 jours</span><span class="pv">0 et 0</span><span class="pz">RAS</span></div>
+          <div class="prow"><span class="pn">État de l'API</span><span class="pv">drive.googleapis.com</span><span class="pz">Activé</span></div>
+        </div>
+        <div class="verdictbox">
+          <b>Zéro compteur, donc zéro requête arrivée</b>
+          <p>Si le quota avait été dépassé, la console afficherait une consommation et l'API renverrait un JSON <code style="font-family:var(--mono);color:var(--amber)">downloadQuotaExceeded</code> ou <code style="font-family:var(--mono);color:var(--amber)">rateLimitExceeded</code>. Ici rien n'est compté et tu reçois une page HTML : l'interception a lieu en amont, au bord du réseau Google, sur ton IP. Le déclencheur est le rythme des requêtes automatisées — sondes répétées, tests en série et lecture en boucle d'un fichier de 1,6 Go.</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Ce qui ne sert à rien ici</h2>
+        <p class="sub">Autant l'écarter tout de suite pour ne pas perdre une heure dessus.</p>
+        <div class="nolist">
+          <div class="noitem"><span class="x">✕</span><span><strong>Copier le fichier dans Drive.</strong> Je te l'avais proposé pour un quota par fichier. Ce n'est pas ce cas : le blocage est sur ton IP, un nouvel ID ne change rien.</span></div>
+          <div class="noitem"><span class="x">✕</span><span><strong>Augmenter les quotas dans la console.</strong> Ils sont à 0 % d'utilisation. Aucune limite n'est atteinte.</span></div>
+          <div class="noitem"><span class="x">✕</span><span><strong>Réécrire le player ou le service worker.</strong> La réponse est bloquée avant ton code.</span></div>
+          <div class="noitem"><span class="x">✕</span><span><strong>Relancer le diagnostic en boucle.</strong> Chaque salve de sondes prolonge le blocage. C'est ce qui l'a provoqué.</span></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Reprendre la lecture</h2>
+        <p class="sub">Dans cet ordre. Le premier geste suffit presque toujours.</p>
+        <div class="steps">
+          <div class="step"><b>Changer d'adresse IP</b><p>Partage de connexion depuis le téléphone, ou mode avion 10 s puis retour en 4G. Ouvre le player sur cette nouvelle connexion : la page « We're sorry » disparaît et le flux repart.</p><span class="tagline fast">immédiat</span></div>
+          <div class="step"><b>Couper ce qui a déclenché le blocage</b><p>Active « Couper les automatismes », puis purge les workers et caches. Sans ça, le player rejoue en boucle dès la reprise et le blocage revient.</p><span class="tagline fast">immédiat</span></div>
+          <div class="step"><b>Laisser retomber</b><p>Si tu restes sur la même connexion, arme une fenêtre de silence d'une heure et ne lance aucune lecture ni aucun test pendant ce temps. Le filtre se lève de lui-même, de quelques minutes à quelques heures.</p><span class="tagline slow">patience</span></div>
+          <div class="step"><b>Vérifier avec une seule requête</b><p>Une fois le silence écoulé ou le réseau changé, clique sur « Vérifier la reprise ». Une requête, un verdict. Si elle répond encore la page HTML, réarme une fenêtre plus longue au lieu d'insister.</p><span class="tagline maybe">une fois</span></div>
+          <div class="step"><b>Régénérer la clé exposée</b><p>Ta clé apparaît en clair dans les deux captures. Elle n'est pas la cause du blocage, mais elle est désormais publique : régénère-la et restreins-la à <code>https://mikefri-studio.github.io/*</code>.</p><span class="tagline maybe">hygiène</span></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Clé visible dans les captures</h2>
+        <div class="warnkey">
+          <b>À régénérer dans Google Cloud → Identifiants</b>
+          <p>La clé <code>AIzaSyCtprMnGsoCRfq0uZLqxCCts-CdiRDkK4o</code> est lisible dans la barre d'adresse des deux images. Crée-en une nouvelle, supprime celle-ci, restreins-la par référent HTTP, puis colle-la dans le player et dans <code>sw.js</code>.</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="loghead"><h2 style="margin:0">Journal</h2><button class="hbtn" id="clearLog">Vider</button></div>
+        <div class="log" id="log" aria-live="polite"></div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <span class="tip">Interception en amont : <code>0 req/min comptée</code></span>
+  <span class="tip">Blocage par IP, pas par fichier</span>
+  <span class="tip">Changer de réseau = nouvelle IP</span>
+  <span class="tip">Ne jamais relancer les sondes en série</span>
+</footer>
+
+<div class="toasts" id="toasts"></div>
+
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(_){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}};
+function readKey(){try{const v=localStorage.getItem("rc_key");if(!v)return"";try{const p=JSON.parse(v);return typeof p==="string"?p:v}catch(_){return v}}catch(_){return""}}
+const KEY=readKey();
+const FILE_ID="1tzm86mdijbYc6sQi2pMRQnp5imM5LoI_";
+const META="https://www.googleapis.com/drive/v3/files/"+FILE_ID+"?fields=name,size,mimeType&supportsAllDrives=true&key="+encodeURIComponent(KEY);
+
+let haltUntil=store.get("rc_halt_until",0);
+let seen=store.get("rc_halt_seen",false);
+let announced=false,busy=false,tick=null;
+
+function log(cls,msg){
+  const d=document.createElement("div");
+  const t=document.createElement("span");t.className="t";t.textContent=new Date().toLocaleTimeString("fr-FR");
+  const m=document.createElement("span");m.className=cls;m.textContent=msg;
+  d.append(t,m);$("log").appendChild(d);
+  while($("log").children.length>250)$("log").removeChild($("log").firstChild);
+  $("log").scrollTop=$("log").scrollHeight;
+}
+$("clearLog").onclick=()=>{$("log").innerHTML=""};
+function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;$("toasts").appendChild(t);setTimeout(()=>t.remove(),5200)}
+function setStatus(cls,txt){$("status").className="pill "+cls;$("statusText").textContent=txt}
+function hms(ms){
+  const s=Math.max(0,Math.ceil(ms/1000));
+  const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),x=s%60;
+  return (h?String(h).padStart(2,"0")+":" :"")+String(m).padStart(2,"0")+":"+String(x).padStart(2,"0");
+}
+function syncTog(id,on){$(id).classList.toggle("on",on)}
+function remaining(){return Math.max(0,haltUntil-Date.now())}
+
+function paint(){
+  const r=remaining(),active=r>0;
+  const c=$("clock");
+  if(active){
+    c.className="clock";
+    $("clockVal").textContent=hms(r);
+    $("clockSub").textContent="aucune lecture, aucun test";
+    setStatus("halt","Silence actif");
+    announced=false;
+  }else if(haltUntil>0){
+    c.className="clock done";
+    $("clockVal").textContent="00:00";
+    $("clockSub").textContent="fenêtre écoulée · test possible";
+    setStatus("wait","Silence terminé");
+    if(!announced){announced=true;log("ok","Fenêtre de silence écoulée. Un seul test est maintenant possible.")}
+  }else{
+    c.className="clock idle";
+    $("clockVal").textContent="--:--";
+    $("clockSub").textContent="aucune fenêtre armée";
+    setStatus("","Silence non armé");
+  }
+  $("cbHalt").checked=active;syncTog("togHalt",active);
+  const forced=$("cbForce").checked;
+  $("verify").disabled=busy||(active&&!forced);
+  $("verify").textContent=busy?"Vérification…":(active&&!forced?"Vérification verrouillée":"Vérifier la reprise — 1 requête");
+  $("resume").disabled=!active&&haltUntil===0;
+}
+function arm(minutes){
+  haltUntil=Date.now()+minutes*60000;
+  store.set("rc_halt_until",haltUntil);
+  announced=false;
+  log("warn","Silence armé pour "+(minutes>=60?(minutes/60)+" h":minutes+" min")+". Aucune lecture ni test avant la fin.");
+  toast("Silence armé · "+(minutes>=60?(minutes/60)+" h":minutes+" min"));
+  paint();
+}
+function lift(){
+  haltUntil=0;store.set("rc_halt_until",0);announced=false;
+  log("sys","Silence levé manuellement.");
+  toast("Silence levé.");
+  paint();
+}
+
+$("dur").addEventListener("change",e=>{
+  const v=Number(e.target.value);
+  document.querySelectorAll(".pre").forEach(b=>b.classList.toggle("on",Number(b.dataset.min)===v));
+  if(remaining()>0)arm(v);
+});
+document.querySelectorAll(".pre").forEach(b=>b.addEventListener("click",()=>{
+  const v=Number(b.dataset.min);
+  $("dur").value=String(v);
+  document.querySelectorAll(".pre").forEach(x=>x.classList.toggle("on",x===b));
+  arm(v);
+}));
+$("cbHalt").addEventListener("change",e=>{e.target.checked?arm(Number($("dur").value)):lift()});
+$("cbForce").addEventListener("change",e=>{syncTog("togForce",e.target.checked);paint()});
+$("cbSeen").addEventListener("change",e=>{
+  seen=e.target.checked;store.set("rc_halt_seen",seen);syncTog("togSeen",seen);
+  log(seen?"bad":"info",seen?"Page « We're sorry » confirmée à l'œil : blocage anti-abus certain.":"Confirmation retirée : le verdict redevient une déduction.");
+});
+$("cbAuto").addEventListener("change",e=>{
+  const off=e.target.checked;
+  store.set("rc_chain",!off);store.set("rc_listloop",!off);store.set("rc_loop",false);
+  syncTog("togAuto",off);
+  log(off?"ok":"warn",off?"Automatismes coupés : enchaînement off, boucle liste off, boucle film off.":"Automatismes rétablis : enchaînement on, boucle liste on.");
+  toast(off?"Automatismes du player coupés.":"Automatismes rétablis.");
+});
+$("resume").onclick=lift;
+
+$("purge").onclick=async()=>{
+  $("purge").disabled=true;
+  let n=0,c=0;
+  try{
+    if("serviceWorker" in navigator){
+      const regs=await navigator.serviceWorker.getRegistrations();
+      for(const r of regs){if(await r.unregister())n++}
+    }
+    if(window.caches){const ks=await caches.keys();for(const k of ks){if(await caches.delete(k))c++}}
+    log("ok","Purge : "+n+" service worker(s) désinscrit(s), "+c+" cache(s) supprimé(s).");
+    toast(n+" worker(s) et "+c+" cache(s) purgés.");
+  }catch(err){log("warn","Purge partielle : "+err.message)}
+  $("purge").disabled=false;
+};
+
+$("verify").onclick=async()=>{
+  if(busy)return;
+  if(!KEY){log("bad","Clé API absente de ce navigateur. Renseigne-la dans le player avant de vérifier.");toast("Clé API absente.");return}
+  busy=true;paint();
+  log("sys","Vérification : une seule requête de métadonnées, sans sondes vidéo.");
+  const t0=performance.now();
+  try{
+    const r=await fetch(META,{cache:"no-store"});
+    const ms=Math.round(performance.now()-t0);
+    if(r.ok){
+      const j=await r.json();
+      log("ok","HTTP 200 en "+ms+" ms · "+(j.name||FILE_ID)+" — l'API répond, le blocage est levé.");
+      toast("L'API répond à nouveau.");
+      setStatus("ok","Reprise confirmée");
+      $("clock").className="clock done";
+      $("clockVal").textContent="OK";
+      $("clockSub").textContent="API joignable · "+ms+" ms";
+      haltUntil=0;store.set("rc_halt_until",0);
+    }else{
+      let d="";try{const j=await r.json();d=(j.error&&j.error.message)||""}catch(_){}
+      log("bad","HTTP "+r.status+" en "+ms+" ms"+(d?" · "+d:""));
+      if(/quota/i.test(d))log("warn","Message de quota : cette fois c'est bien l'API qui répond. Le blocage périphérique est levé.");
+      else log("warn","Erreur API lisible : le filtre anti-abus ne bloque plus, corrige le point remonté.");
+      setStatus("wait","API jointe, erreur lisible");
+    }
+  }catch(err){
+    const ms=Math.round(performance.now()-t0);
+    if(!navigator.onLine){log("bad","Navigateur hors ligne — vérification impossible.");setStatus("bad","Hors ligne")}
+    else{
+      log("bad","Requête bloquée en "+ms+" ms ("+err.message+").");
+      log(seen?"bad":"warn",seen?"Page anti-abus confirmée : le blocage tient toujours sur cette IP. Change de réseau ou réarme une fenêtre plus longue.":"Déduction : une page HTML sans CORS est servie à la place du JSON — signature du filtre anti-abus. Coche « J'ai vu la page » pour confirmer.");
+      setStatus("halt","Toujours bloqué");
+    }
+  }
+  busy=false;paint();
+};
+
+const top=$("top");
+function measure(){document.documentElement.style.setProperty("--head",top.offsetHeight+"px")}
+if("ResizeObserver" in window)new ResizeObserver(measure).observe(top);
+window.addEventListener("resize",measure);measure();
+
+$("cbSeen").checked=seen;syncTog("togSeen",seen);
+const autosOff=store.get("rc_chain",true)===false;
+$("cbAuto").checked=autosOff;syncTog("togAuto",autosOff);
+syncTog("togForce",false);
+const mins=Number($("dur").value);
+document.querySelectorAll(".pre").forEach(b=>b.classList.toggle("on",Number(b.dataset.min)===mins));
+paint();
+tick=setInterval(paint,1000);
+window.addEventListener("beforeunload",()=>{if(tick)clearInterval(tick)});
+
+log("sys","Console prête. Aucune requête n'a été émise au chargement.");
+log("info","Console Cloud : 0 requête comptée sur 12 000/min — l'API n'a jamais reçu tes appels.");
+log("warn","Verdict : interception anti-abus en périphérie de Google, attachée à ton IP publique.");
+if(remaining()>0)log("warn","Fenêtre de silence déjà armée : "+hms(remaining())+" restantes.");
+if(location.protocol==="file:")log("warn","Page ouverte en file:// — ouvre-la via ton site GitHub Pages pour que la vérification soit valide.");
+})();
+</script>
+</body>
+</html>
