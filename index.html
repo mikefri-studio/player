@@ -46,8 +46,6 @@ select:focus{outline:none;border-color:var(--cyan)}
 .hbtn.add:hover{filter:brightness(1.15);color:#07080D}
 .hbtn.danger:hover{color:var(--red);border-color:var(--red)}
 .hbtn.icon{padding:8px 11px}
-.hbtn .badge{display:inline-block;min-width:17px;height:17px;line-height:17px;text-align:center;border-radius:99px;background:var(--red);color:#fff;font-family:var(--mono);font-size:10px;margin-left:6px;padding:0 4px}
-.hbtn .badge.zero{background:var(--raised);color:var(--faint);border:1px solid var(--line)}
 .count{font-family:var(--mono);font-size:11px;color:var(--faint);white-space:nowrap}
 .spacer{flex:1}
 .keypop{position:absolute;top:calc(var(--head) + 8px);right:22px;z-index:70;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;width:min(360px,calc(100vw - 32px));box-shadow:0 20px 60px rgba(0,0,0,.6);display:none}
@@ -81,6 +79,7 @@ main{position:relative;z-index:2;max-width:1440px;margin:0 auto;padding:calc(var
 .card-f{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;transition:transform .25s,border-color .25s,box-shadow .25s;animation:rise .5s cubic-bezier(.2,.8,.2,1) both;position:relative}
 .card-f:hover{transform:translateY(-4px);border-color:rgba(43,217,254,.5);box-shadow:0 14px 40px rgba(0,0,0,.5),0 0 24px rgba(77,124,254,.12)}
 .card-f.picked{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(43,217,254,.55)}
+.card-f.playing{border-color:var(--green);box-shadow:0 0 0 1px rgba(61,220,132,.4)}
 .card-f.drag{opacity:.35}
 .card-f.over{border-color:var(--magenta);box-shadow:0 0 0 2px var(--magenta)}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}
@@ -139,44 +138,9 @@ main{position:relative;z-index:2;max-width:1440px;margin:0 auto;padding:calc(var
 .mbox input:focus{outline:none;border-color:var(--cyan)}
 .mbox input.err{border-color:var(--red);animation:shake .3s}
 @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
-.why{position:fixed;top:0;right:0;bottom:0;z-index:130;width:min(460px,100vw);background:var(--surface);border-left:1px solid var(--line);transform:translateX(102%);transition:transform .35s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
-.why.show{transform:none;box-shadow:-30px 0 80px rgba(0,0,0,.6)}
-.why .whead{padding:20px 22px 16px;border-bottom:1px solid var(--line);position:relative;flex:none}
-.why .whead::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--spectrum)}
-.why .whead h2{font-family:var(--display);font-weight:900;font-size:22px;margin-bottom:4px;padding-right:40px}
-.why .whead p{font-size:12px;color:var(--muted);line-height:1.5}
-.why .wnow{margin:16px 22px 0;background:var(--raised);border:1px solid var(--line);border-radius:13px;padding:14px 16px;flex:none}
-.why .wnow .k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan)}
-.why .wnow .v{font-size:14px;font-weight:600;margin:5px 0 6px;line-height:1.35}
-.why .wnow .d{font-size:12px;color:var(--muted);line-height:1.6}
-.why .wacts{display:flex;gap:8px;flex-wrap:wrap;padding:14px 22px;flex:none}
-.why .wlist{flex:1;overflow-y:auto;padding:0 22px 22px;display:flex;flex-direction:column;gap:9px}
-.wev{background:var(--raised);border:1px solid var(--line);border-left-width:3px;border-radius:11px;padding:11px 13px;animation:rise .3s both}
-.wev.ok{border-left-color:var(--green)}
-.wev.warn{border-left-color:var(--amber)}
-.wev.bad{border-left-color:var(--red)}
-.wev.info{border-left-color:var(--blue)}
-.wev .wt{display:flex;align-items:baseline;gap:8px;margin-bottom:4px}
-.wev .wt b{font-size:12.5px;flex:1;line-height:1.35}
-.wev .wt span{font-family:var(--mono);font-size:10px;color:var(--faint);white-space:nowrap}
-.wev p{font-size:11.5px;color:var(--muted);line-height:1.6}
-.wev .fix{margin-top:6px;font-size:11.5px;color:var(--cyan);line-height:1.55}
-.wempty{color:var(--faint);font-size:12px;text-align:center;padding:30px 10px;line-height:1.6}
 .player{position:fixed;inset:0;z-index:100;background:#000;display:none;flex-direction:column}
 .player.show{display:flex}
 .player video{flex:1;width:100%;min-height:0;background:#000;object-fit:contain}
-.player iframe{flex:1;width:100%;min-height:0;border:0;background:#000;display:none}
-.player.frame video{display:none}
-.player.frame iframe{display:block}
-.player.frame .pctl,.player.frame .presume{display:none!important}
-.pframebar{position:absolute;top:70px;left:50%;transform:translateX(-50%);z-index:6;display:none;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;background:rgba(13,16,23,.95);border:1px solid rgba(43,217,254,.4);border-radius:16px;padding:10px 14px;max-width:calc(100vw - 28px);backdrop-filter:blur(10px);box-shadow:0 16px 50px rgba(0,0,0,.6)}
-.player.frame .pframebar{display:flex}
-.pframebar .fl{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);line-height:1.3}
-.pframebar .fc{font-family:var(--mono);font-size:19px;font-weight:600;color:var(--ink);line-height:1.1}
-.pframebar .fs{font-size:10.5px;color:var(--faint);font-family:var(--mono)}
-.pframebar .fgrp{display:flex;flex-direction:column;gap:1px;padding-right:6px;border-right:1px solid var(--line);margin-right:2px}
-.pframebar .hbtn{padding:7px 11px;font-size:11.5px}
-.pframebar .off{color:var(--amber);font-size:11.5px;font-weight:600}
 .ptop{position:absolute;top:0;left:0;right:0;padding:18px 22px;display:flex;align-items:center;gap:12px;background:linear-gradient(180deg,rgba(0,0,0,.85),transparent);transition:opacity .3s;z-index:5}
 .ptop h2{font-family:var(--display);font-weight:600;font-size:clamp(15px,2.4vw,22px);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pindex,.psrctag{font-family:var(--mono);font-size:11px;border-radius:99px;padding:5px 11px;white-space:nowrap;flex:none;background:rgba(13,16,23,.7)}
@@ -185,7 +149,6 @@ main{position:relative;z-index:2;max-width:1440px;margin:0 auto;padding:calc(var
 .pnav{display:flex;gap:8px}
 .pib{background:rgba(13,16,23,.7);border:1px solid var(--line);color:var(--ink);width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:15px;transition:.2s;flex:none}
 .pib:hover{border-color:var(--cyan);color:var(--cyan)}
-.pib.alert{border-color:var(--amber);color:var(--amber)}
 .pctl{position:absolute;bottom:0;left:0;right:0;padding:14px 22px 18px;background:linear-gradient(0deg,rgba(0,0,0,.85),transparent);transition:opacity .3s;z-index:5}
 .seek{width:100%;height:6px;border-radius:99px;-webkit-appearance:none;appearance:none;background:var(--raised);cursor:pointer;outline:none}
 .seek::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:var(--spectrum);box-shadow:0 0 12px rgba(43,217,254,.7);cursor:grab}
@@ -197,7 +160,7 @@ main{position:relative;z-index:2;max-width:1440px;margin:0 auto;padding:calc(var
 .pvol{width:90px;height:5px;-webkit-appearance:none;appearance:none;background:var(--raised);border-radius:99px;cursor:pointer}
 .pvol::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:var(--cyan)}
 .pvol::-moz-range-thumb{width:12px;height:12px;border:none;border-radius:50%;background:var(--cyan)}
-.psel{background:rgba(13,16,23,.8);border:1px solid var(--line);color:var(--muted);border-radius:8px;font-size:12px;padding:6px 8px;cursor:pointer;max-width:170px}
+.psel{background:rgba(13,16,23,.8);border:1px solid var(--line);color:var(--muted);border-radius:8px;font-size:12px;padding:6px 8px;cursor:pointer;max-width:120px}
 .pswitch{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted);cursor:pointer;user-select:none;white-space:nowrap}
 .pswitch input{display:none}
 .psw{width:30px;height:17px;border-radius:99px;background:var(--raised);border:1px solid var(--line);position:relative;transition:.2s;flex:none}
@@ -237,7 +200,6 @@ main{position:relative;z-index:2;max-width:1440px;margin:0 auto;padding:calc(var
 .toast{background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:10px 12px 10px 18px;font-size:13px;display:flex;gap:14px;align-items:center;box-shadow:0 12px 40px rgba(0,0,0,.6);animation:rise .3s both;max-width:100%}
 .toast span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .toast button{border:none;background:var(--spectrum);color:#07080D;font-weight:700;font-size:12px;border-radius:99px;padding:6px 14px;cursor:pointer;font-family:var(--ui);flex:none}
-#probeHost{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
 @media(max-width:900px){.hero{grid-template-columns:1fr}.hero .poster{margin:0 20px 20px;order:2}.hero .info{padding:24px 20px 14px}}
 @media(max-width:760px){
   .bar{padding:10px 14px}.search{order:5;max-width:none;flex-basis:100%}
@@ -249,9 +211,6 @@ main{position:relative;z-index:2;max-width:1440px;margin:0 auto;padding:calc(var
   .keypop{right:14px}.pswitch{font-size:10px}
   .pindex,.psrctag{font-size:10px;padding:4px 9px}
   .pick{opacity:1}
-  .pframebar{top:62px;gap:7px;padding:9px 11px}
-  .pframebar .fc{font-size:16px}
-  .pframebar .hbtn{padding:6px 9px;font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -271,13 +230,12 @@ main{position:relative;z-index:2;max-width:1440px;margin:0 auto;padding:calc(var
     <button class="hbtn" id="favOnly" title="N'afficher que les favoris">★ Favoris</button>
     <span class="count" id="count"></span>
     <div class="spacer"></div>
-    <button class="hbtn" id="whyBtn" title="Expliquer ce qui se passe">Pourquoi ?<span class="badge zero" id="whyBadge">0</span></button>
     <button class="hbtn" id="keyBtn">Clé API</button>
-    <a class="hbtn" href="drive-quota.html">Quotas</a>
+    <a class="hbtn" href="drive-test.html">Diagnostic</a>
     <button class="hbtn add" id="addBtn">+ Ajouter</button>
   </div>
   <div class="keypop" id="keyPop">
-    <p>Clé Google Drive API — lecture directe, métadonnées et durée réelle des films (utilisée par le minuteur d'enchaînement).</p>
+    <p>Clé Google Drive API — lecture directe des films et récupération des noms, durées et résolutions.</p>
     <input type="password" id="keyInput" placeholder="AIza…" spellcheck="false">
     <button class="hbtn add" id="keySave" style="width:100%">Enregistrer</button>
   </div>
@@ -324,26 +282,6 @@ main{position:relative;z-index:2;max-width:1440px;margin:0 auto;padding:calc(var
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-label="Détails du film"></aside>
 
-<aside class="why" id="why" aria-label="Explications">
-  <div class="whead">
-    <button class="dclose" id="whyClose">✕</button>
-    <h2>Pourquoi ?</h2>
-    <p>Chaque tentative, chaque bascule et chaque passage au film suivant, expliqués avec la cause et le correctif.</p>
-  </div>
-  <div class="wnow">
-    <div class="k">État actuel</div>
-    <div class="v" id="whyNow">Aucune lecture en cours</div>
-    <div class="d" id="whyNowD">Ouvre un film : le journal se remplit en direct.</div>
-  </div>
-  <div class="wacts">
-    <button class="hbtn add" id="whyProbe">Tester les sources</button>
-    <button class="hbtn" id="whyCopy">Copier le rapport</button>
-    <a class="hbtn" href="drive-test.html">Diagnostic complet</a>
-    <button class="hbtn danger" id="whyClear">Vider</button>
-  </div>
-  <div class="wlist" id="whyList"></div>
-</aside>
-
 <div class="modal" id="addModal">
   <div class="mbox">
     <button class="dclose" id="addClose">✕</button>
@@ -366,7 +304,6 @@ main{position:relative;z-index:2;max-width:1440px;margin:0 auto;padding:calc(var
 
 <div class="player" id="player">
   <video id="pv" playsinline preload="metadata"></video>
-  <iframe id="pf" allow="autoplay; fullscreen" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
   <div class="pspin" id="pspin"><i></i></div>
 
   <div class="ptop">
@@ -375,24 +312,9 @@ main{position:relative;z-index:2;max-width:1440px;margin:0 auto;padding:calc(var
     <span class="psrctag" id="pSrcTag">—</span>
     <span class="pindex" id="pIndex"></span>
     <div class="pnav">
-      <button class="pib" id="pWhy" title="Pourquoi ?">?</button>
       <button class="pib" id="pPrev" title="Film précédent (P)">⏮</button>
       <button class="pib" id="pNext" title="Film suivant (N)">⏭</button>
     </div>
-  </div>
-
-  <div class="pframebar" id="pframebar">
-    <div class="fgrp">
-      <span class="fl">Film suivant dans</span>
-      <span class="fc" id="fCount">--:--</span>
-      <span class="fs" id="fTotal"></span>
-    </div>
-    <button class="hbtn" id="fPause" title="Suspendre le minuteur (Espace)">⏸ Minuteur</button>
-    <button class="hbtn" id="fMinus" title="Retirer 5 minutes">−5 min</button>
-    <button class="hbtn" id="fPlus" title="Ajouter 5 minutes">+5 min</button>
-    <button class="hbtn add" id="fNext">Passer maintenant ⏭</button>
-    <button class="hbtn" id="fBack">Lecteur Rainbow</button>
-    <span class="off" id="fOff" hidden>Enchaînement coupé</span>
   </div>
 
   <div class="presume" id="presume">
@@ -408,7 +330,7 @@ main{position:relative;z-index:2;max-width:1440px;margin:0 auto;padding:calc(var
     <div class="track" id="pnextTrack"><i id="pnextBar"></i></div>
     <div class="row">
       <button class="hbtn add" id="pnextNow">Lire maintenant</button>
-      <button class="hbtn" id="pnextCancel">Annuler</button>
+      <button class="hbtn" id="pnextCancel">Rester ici</button>
     </div>
   </div>
 
@@ -420,9 +342,9 @@ main{position:relative;z-index:2;max-width:1440px;margin:0 auto;padding:calc(var
       <p class="cause" id="perrCause"></p>
       <div class="row">
         <button class="hbtn add" id="pRetry">Réessayer</button>
-        <button class="hbtn" id="pSkip">Passer au suivant ⏭</button>
-        <button class="hbtn" id="pWhy2">Pourquoi ?</button>
-        <button class="hbtn" id="pFrame">Lecteur Drive intégré</button>
+        <button class="hbtn" id="pSwap">Changer de source</button>
+        <button class="hbtn" id="pSkip">Film suivant ⏭</button>
+        <a class="hbtn" href="drive-test.html">Diagnostic</a>
       </div>
     </div>
   </div>
@@ -435,16 +357,10 @@ main{position:relative;z-index:2;max-width:1440px;margin:0 auto;padding:calc(var
       <button class="pib" id="pMute" title="Muet (M)">🔊</button>
       <input type="range" class="pvol" id="pVol" min="0" max="1" step="0.05" value="0.9" aria-label="Volume">
       <div class="spacer"></div>
-      <select class="psel" id="pSrc" title="Source de lecture">
-        <option value="auto">Source : auto</option>
-        <option value="direct">Source : API directe</option>
-        <option value="sw">Source : service worker</option>
-        <option value="usercontent">Source : usercontent</option>
-        <option value="iframe">Source : lecteur Drive</option>
-      </select>
-      <label class="pswitch" title="Passer au film suivant dans tous les cas : fin, erreur, minuteur"><input type="checkbox" id="pChain"><span class="psw"></span>Enchaîner</label>
+      <button class="hbtn" id="pSwap2" title="Basculer API directe / service worker">⇄ Source</button>
+      <label class="pswitch" title="Passer au film suivant à la fin et en cas d'erreur"><input type="checkbox" id="pChain"><span class="psw"></span>Enchaîner</label>
       <label class="pswitch" title="Repartir du premier film à la fin de la liste"><input type="checkbox" id="pListLoop"><span class="psw"></span>Boucle liste</label>
-      <label class="pswitch" title="Relire ce film en boucle (désactive l'enchaînement)"><input type="checkbox" id="pLoop"><span class="psw"></span>Boucle film</label>
+      <label class="pswitch" title="Relire ce film en boucle"><input type="checkbox" id="pLoop"><span class="psw"></span>Boucle film</label>
       <select class="psel" id="pSpeed" title="Vitesse">
         <option value="0.5">0.5×</option><option value="0.75">0.75×</option>
         <option value="1" selected>1×</option><option value="1.25">1.25×</option>
@@ -457,7 +373,6 @@ main{position:relative;z-index:2;max-width:1440px;margin:0 auto;padding:calc(var
 </div>
 
 <div class="toasts" id="toasts"></div>
-<div id="probeHost" aria-hidden="true"></div>
 
 <script>
 (function(){
@@ -466,17 +381,14 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const hid=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)};
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(_){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}};
-function readRaw(k,d){try{const v=localStorage.getItem(k);if(!v)return d;try{const p=JSON.parse(v);return typeof p==="string"?p:v}catch(_){return v}}catch(_){return d}}
-function writeRaw(k,v){try{localStorage.setItem(k,v)}catch(_){}}
+function readKey(){try{const v=localStorage.getItem("rc_key");if(!v)return"";try{const p=JSON.parse(v);return typeof p==="string"?p:v}catch(_){return v}}catch(_){return""}}
+function writeKey(k){try{localStorage.setItem("rc_key",k)}catch(_){}}
 const fmtT=s=>{s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+":"+String(m).padStart(2,"0"):m)+":"+String(x).padStart(2,"0")};
 const fmtB=n=>{n=Number(n);if(!isFinite(n))return"—";const u=["o","Ko","Mo","Go"];let i=0;while(n>=1024&&i<3){n/=1024;i++}return n.toFixed(n>=10||i===0?0:1)+" "+u[i]};
 const isDrive=s=>String(s||"").startsWith("drive/");
 const driveId=s=>String(s).slice(6);
 const thumb=(f,w)=>isDrive(f.src)?"https://drive.google.com/thumbnail?id="+driveId(f.src)+"&sz=w"+w:"";
 const extractId=raw=>{const s=(raw||"").trim();let m=s.match(/\/d\/([A-Za-z0-9_-]{20,})/);if(m)return m[1];m=s.match(/[?&]id=([A-Za-z0-9_-]{20,})/);if(m)return m[1];return /^[A-Za-z0-9_-]{20,}$/.test(s)?s:null};
-const apiUrl=id=>"https://www.googleapis.com/drive/v3/files/"+id+"?alt=media&supportsAllDrives=true&key="+encodeURIComponent(S.key);
-const ucUrl=id=>"https://drive.usercontent.google.com/download?id="+id+"&export=download&confirm=t";
-const frameUrl=id=>"https://drive.google.com/file/d/"+id+"/preview";
 function parseDur(v){
   if(typeof v==="number"&&v>0)return Math.round(v);
   const s=String(v||"").trim().toLowerCase();if(!s)return 0;
@@ -487,91 +399,52 @@ function parseDur(v){
   return 0;
 }
 
-const S={base:[],added:store.get("rc_added",[]),removed:new Set(store.get("rc_removed",[])),favs:new Set(store.get("rc_favs",[])),order:store.get("rc_order",[]),pos:store.get("rc_pos",{}),meta:store.get("rc_meta",{}),views:store.get("rc_views",[]),viewId:"",key:readRaw("rc_key",""),playMode:readRaw("rc_playmode","auto"),q:"",sort:"added",favOnly:false,sel:new Set(),current:null,visible:[],drawerId:null,cands:[],ci:0,chain:store.get("rc_chain",true),listLoop:store.get("rc_listloop",true),loop:store.get("rc_loop",false),journal:store.get("rc_journal",[]),issues:0,skipStreak:0};
-
-/* ---------- journal ---------- */
-function why(kind,title,detail,fix){
-  S.journal.unshift({t:Date.now(),kind,title,detail:detail||"",fix:fix||""});
-  if(S.journal.length>80)S.journal.length=80;
-  store.set("rc_journal",S.journal);
-  if(kind==="bad"||kind==="warn"){S.issues++;updateWhyBadge()}
-  renderWhy();
-}
-function updateWhyBadge(){const b=$("whyBadge");b.textContent=S.issues;b.classList.toggle("zero",S.issues===0);$("pWhy").classList.toggle("alert",S.issues>0)}
-function renderWhy(){
-  const l=$("whyList");
-  if(!S.journal.length){l.innerHTML="<div class='wempty'>Journal vide. Lance un film : chaque événement apparaîtra ici avec sa cause et son correctif.</div>";return}
-  l.innerHTML=S.journal.map(e=>`<div class="wev ${e.kind}"><div class="wt"><b>${esc(e.title)}</b><span>${new Date(e.t).toLocaleTimeString("fr-FR")}</span></div>${e.detail?`<p>${esc(e.detail)}</p>`:""}${e.fix?`<div class="fix">→ ${esc(e.fix)}</div>`:""}</div>`).join("");
-}
-function setNow(v,d){$("whyNow").textContent=v;$("whyNowD").textContent=d}
-function openWhy(){$("why").classList.add("show");renderWhy();player.classList.remove("idle")}
-function closeWhy(){$("why").classList.remove("show")}
-$("whyBtn").onclick=()=>{$("why").classList.contains("show")?closeWhy():openWhy()};
-$("pWhy").onclick=openWhy;$("pWhy2").onclick=openWhy;$("whyClose").onclick=closeWhy;
-$("whyClear").onclick=()=>{S.journal=[];S.issues=0;store.set("rc_journal",S.journal);updateWhyBadge();renderWhy()};
-$("whyCopy").onclick=async()=>{
-  const txt="Rainbow Cinema — rapport\n"+S.journal.map(e=>["["+new Date(e.t).toLocaleString("fr-FR")+"]",e.kind.toUpperCase(),e.title,e.detail,e.fix?"→ "+e.fix:""].filter(Boolean).join(" ")).join("\n");
-  try{await navigator.clipboard.writeText(txt)}catch(_){const a=document.createElement("textarea");a.value=txt;document.body.appendChild(a);a.select();document.execCommand("copy");a.remove()}
-  toast("Rapport copié.");
+const S={
+  base:[],added:store.get("rc_added",[]),removed:new Set(store.get("rc_removed",[])),
+  favs:new Set(store.get("rc_favs",[])),order:store.get("rc_order",[]),
+  pos:store.get("rc_pos",{}),meta:store.get("rc_meta",{}),views:store.get("rc_views",[]),
+  viewId:"",key:readKey(),q:"",sort:"added",favOnly:false,sel:new Set(),
+  current:null,visible:[],drawerId:null,heroId:null,useSw:false,skipStreak:0,
+  chain:store.get("rc_chain",true),listLoop:store.get("rc_listloop",true),loop:store.get("rc_loop",false)
 };
 
-/* ---------- sources ---------- */
-function candidates(f){
-  if(!isDrive(f.src))return[{kind:"video",url:f.src,label:"Fichier"}];
-  const id=driveId(f.src);
-  const d={kind:"video",url:apiUrl(id),label:"API directe"};
-  const w={kind:"video",url:f.src,label:"Service worker"};
-  const u={kind:"video",url:ucUrl(id),label:"Usercontent"};
-  const i={kind:"iframe",url:frameUrl(id),label:"Lecteur Drive"};
-  switch(S.playMode){
-    case"direct":return S.key?[d,w,i]:[w,i];
-    case"sw":return S.key?[w,d,i]:[w,i];
-    case"usercontent":return[u,w,i];
-    case"iframe":return[i];
-    default:return S.key?[d,w,u,i]:[w,u,i];
-  }
-}
-const MEDIA_CAUSE={
-  1:["Lecture interrompue","La lecture a été annulée en cours de route (changement de source ou fermeture)."],
-  2:["Coupure réseau","Le flux s'est arrêté pendant le téléchargement : réseau instable, ou quota Google atteint en cours de lecture."],
-  3:["Codec non supporté","Le navigateur n'arrive pas à décoder la piste vidéo ou audio. MKV, HEVC/H.265 ou profil exotique."],
-  4:["Source refusée","Réponse HTML au lieu de vidéo, accès refusé, ou quota de sortie du fichier dépassé."]
-};
 function library(){const m=new Map();S.base.forEach(f=>m.set(f.id,f));S.added.forEach(f=>m.set(f.id,f));S.removed.forEach(id=>m.delete(id));return[...m.values()]}
 function titleOf(f){return(S.meta[f.id]&&S.meta[f.id].name)||f.title||"Film"}
 function durOf(f){const m=S.meta[f.id];return m&&m.dur?m.dur:parseDur(f.seconds||f.duration)}
-function resolveDur(f){
-  const m=S.meta[f.id];
-  if(m&&m.dur>0)return{sec:Math.round(m.dur),est:false,src:"durée Drive API"};
-  const p=parseDur(f.seconds)||parseDur(f.duration);
-  if(p>0)return{sec:p,est:false,src:"durée videos.json"};
-  return{sec:90*60,est:true,src:"durée estimée 90 min"};
-}
 function compute(){
   let list=library();
   if(S.favOnly)list=list.filter(f=>S.favs.has(f.id));
   if(S.q)list=list.filter(f=>titleOf(f).toLowerCase().includes(S.q));
-  const by={added:(a,b)=>(b.addedAt||0)-(a.addedAt||0),title:(a,b)=>titleOf(a).localeCompare(titleOf(b),"fr"),year:(a,b)=>(b.year||0)-(a.year||0),dur:(a,b)=>durOf(b)-durOf(a),manual:(a,b)=>{const ia=S.order.indexOf(a.id),ib=S.order.indexOf(b.id);return(ia<0?1e9:ia)-(ib<0?1e9:ib)}};
+  const by={
+    added:(a,b)=>(b.addedAt||0)-(a.addedAt||0),
+    title:(a,b)=>titleOf(a).localeCompare(titleOf(b),"fr"),
+    year:(a,b)=>(b.year||0)-(a.year||0),
+    dur:(a,b)=>durOf(b)-durOf(a),
+    manual:(a,b)=>{const ia=S.order.indexOf(a.id),ib=S.order.indexOf(b.id);return(ia<0?1e9:ia)-(ib<0?1e9:ib)}
+  };
   list.sort(by[S.sort]||by.added);S.visible=list;return list;
 }
 function hue(id){return parseInt(id,36)%360}
-function artStyle(id){const h=hue(id);return`background:linear-gradient(135deg,hsl(${h} 65% 20%),hsl(${(h+70)%360} 70% 9%))`}
+function artStyle(id){const h=hue(id);return"background:linear-gradient(135deg,hsl("+h+" 65% 20%),hsl("+((h+70)%360)+" 70% 9%))"}
+
 function cardHTML(f,i){
-  const m=S.meta[f.id],p=S.pos[f.id],t=thumb(f,640);
-  const dv=durOf(f),dur=dv?fmtT(dv):"";
+  const m=S.meta[f.id],p=S.pos[f.id],t=thumb(f,640),dv=durOf(f);
   const pct=p&&p.d?Math.min(100,(p.t/p.d)*100):0;
-  return`<article class="card-f${S.sel.has(f.id)?" picked":""}" data-id="${f.id}" draggable="true" style="animation-delay:${Math.min(i*35,300)}ms">
-    <div class="art" style="${artStyle(f.id)}">
-      ${t?`<img src="${t}" alt="" loading="lazy" decoding="async">`:`<span class="glyph">🎬</span>`}
-      <button class="pick" data-act="pick" title="Sélectionner" aria-pressed="${S.sel.has(f.id)}">✓</button>
-      <button class="fav ${S.favs.has(f.id)?"on":""}" data-act="fav" title="Favori">★</button>
-      <button class="playbtn" data-act="play" title="Lire"><span>▶</span></button>
-      ${dur?`<span class="dur">${esc(dur)}</span>`:""}
-      ${pct>1?`<span class="prog"><i style="width:${pct}%"></i></span>`:""}
-    </div>
-    <div class="cbody"><h3>${esc(titleOf(f))}</h3>
-      <div class="sub">${f.year?`<span>${f.year}</span>`:""}${m&&m.w?`<span>${m.w}×${m.h}</span>`:""}${m&&m.size?`<span>${fmtB(m.size)}</span>`:""}${p&&p.t>20?`<span style="color:var(--green)">▶ ${fmtT(p.t)}</span>`:""}</div>
-    </div></article>`;
+  const on=S.current&&S.current.id===f.id;
+  return '<article class="card-f'+(S.sel.has(f.id)?" picked":"")+(on?" playing":"")+'" data-id="'+f.id+'" draggable="true" style="animation-delay:'+Math.min(i*35,300)+'ms">'
+    +'<div class="art" style="'+artStyle(f.id)+'">'
+    +(t?'<img src="'+t+'" alt="" loading="lazy" decoding="async">':'<span class="glyph">🎬</span>')
+    +'<button class="pick" data-act="pick" title="Sélectionner" aria-pressed="'+S.sel.has(f.id)+'">✓</button>'
+    +'<button class="fav '+(S.favs.has(f.id)?"on":"")+'" data-act="fav" title="Favori">★</button>'
+    +'<button class="playbtn" data-act="play" title="Lire"><span>▶</span></button>'
+    +(dv?'<span class="dur">'+fmtT(dv)+'</span>':'')
+    +(pct>1?'<span class="prog"><i style="width:'+pct+'%"></i></span>':'')
+    +'</div><div class="cbody"><h3>'+esc(titleOf(f))+'</h3><div class="sub">'
+    +(f.year?'<span>'+f.year+'</span>':'')
+    +(m&&m.w?'<span>'+m.w+'×'+m.h+'</span>':'')
+    +(m&&m.size?'<span>'+fmtB(m.size)+'</span>':'')
+    +(p&&p.t>20?'<span style="color:var(--green)">▶ '+fmtT(p.t)+'</span>':'')
+    +'</div></div></article>';
 }
 function render(){
   const list=compute();
@@ -595,80 +468,75 @@ function renderHero(){
   $("hero").hidden=false;
   $("heroLbl").textContent=p&&p.t>20?"Reprendre la lecture":"À l'affiche";
   $("heroTitle").textContent=titleOf(f);
-  $("heroBg").style.backgroundImage=t?`url("${t}")`:"none";
+  $("heroBg").style.backgroundImage=t?'url("'+t+'")':"none";
   if(!t)$("heroBg").style.cssText=artStyle(f.id);
   $("heroPoster").style.cssText=t?"":artStyle(f.id);
-  $("heroPoster").innerHTML=t?`<img src="${t}" alt="" onerror="this.remove()">`:`<span style="font-size:40px">🎬</span>`;
+  $("heroPoster").innerHTML=t?'<img src="'+t+'" alt="" onerror="this.remove()">':'<span style="font-size:40px">🎬</span>';
   $("heroChips").innerHTML=[
-    dv?`<span class="chip"><em>Durée</em><b>${fmtT(dv)}</b></span>`:"",
-    m&&m.w?`<span class="chip"><em>Résolution</em><b>${m.w}×${m.h}</b></span>`:"",
-    m&&m.size?`<span class="chip"><em>Taille</em><b>${fmtB(m.size)}</b></span>`:"",
-    f.year?`<span class="chip"><em>Année</em><b>${f.year}</b></span>`:"",
-    p&&p.t>20?`<span class="chip"><em>Reste</em><b>${fmtT(Math.max(0,(p.d||0)-p.t))}</b></span>`:""
+    dv?'<span class="chip"><em>Durée</em><b>'+fmtT(dv)+'</b></span>':"",
+    m&&m.w?'<span class="chip"><em>Résolution</em><b>'+m.w+'×'+m.h+'</b></span>':"",
+    m&&m.size?'<span class="chip"><em>Taille</em><b>'+fmtB(m.size)+'</b></span>':"",
+    f.year?'<span class="chip"><em>Année</em><b>'+f.year+'</b></span>':"",
+    p&&p.t>20?'<span class="chip"><em>Reste</em><b>'+fmtT(Math.max(0,(p.d||0)-p.t))+'</b></span>':""
   ].join("");
   $("heroResume").hidden=!(p&&p.t>20);
   if(p&&p.t>20)$("heroResume").textContent="Reprendre à "+fmtT(p.t);
   $("heroFav").textContent=S.favs.has(f.id)?"★ Retirer des favoris":"☆ Ajouter aux favoris";
 }
 $("heroPlay").onclick=()=>{const f=library().find(x=>x.id===S.heroId);if(f)openPlayer(f)};
-$("heroResume").onclick=()=>{const f=library().find(x=>x.id===S.heroId);if(f)openPlayer(f,S.pos[f.id].t)};
+$("heroResume").onclick=()=>{const f=library().find(x=>x.id===S.heroId);if(f&&S.pos[f.id])openPlayer(f,S.pos[f.id].t)};
 $("heroFav").onclick=()=>{if(S.heroId)toggleFav(S.heroId)};
+
 function updateCard(id){
-  const el=document.querySelector(`.card-f[data-id="${id}"]`);if(!el)return;
+  const el=document.querySelector('.card-f[data-id="'+id+'"]');if(!el)return;
   const f=library().find(x=>x.id===id);if(!f)return;
   const m=S.meta[id],dv=durOf(f);
   el.querySelector("h3").textContent=titleOf(f);
   const d=el.querySelector(".dur");
-  if(dv){if(d)d.textContent=fmtT(dv);else el.querySelector(".art").insertAdjacentHTML("beforeend",`<span class="dur">${fmtT(dv)}</span>`)}
-  el.querySelector(".sub").innerHTML=`${f.year?`<span>${f.year}</span>`:""}${m&&m.w?`<span>${m.w}×${m.h}</span>`:""}${m&&m.size?`<span>${fmtB(m.size)}</span>`:""}`;
+  if(dv){if(d)d.textContent=fmtT(dv);else el.querySelector(".art").insertAdjacentHTML("beforeend",'<span class="dur">'+fmtT(dv)+'</span>')}
+  el.querySelector(".sub").innerHTML=(f.year?'<span>'+f.year+'</span>':"")+(m&&m.w?'<span>'+m.w+'×'+m.h+'</span>':"")+(m&&m.size?'<span>'+fmtB(m.size)+'</span>':"");
 }
 $("grid").addEventListener("error",e=>{if(e.target.tagName==="IMG")e.target.classList.add("hide")},true);
 $("grid").addEventListener("load",e=>{if(e.target.tagName==="IMG")e.target.classList.add("on")},true);
+
 async function enrich(){
   if(!S.key)return;
   for(const f of library()){
-    if(!isDrive(f.src)||S.meta[f.id])continue;
+    if(!isDrive(f.src)||(S.meta[f.id]&&S.meta[f.id].name))continue;
     try{
-      const r=await fetch(`https://www.googleapis.com/drive/v3/files/${driveId(f.src)}?fields=name,size,videoMediaMetadata&supportsAllDrives=true&key=${encodeURIComponent(S.key)}`);
-      if(!r.ok){
-        let d="";try{const j=await r.json();d=(j.error&&j.error.message)||""}catch(_){}
-        why("warn","Métadonnées refusées — "+titleOf(f),"HTTP "+r.status+(d?" · "+d:""),"Vérifie le partage « Tous les utilisateurs disposant du lien » et la clé API.");
-        continue;
-      }
+      const r=await fetch("https://www.googleapis.com/drive/v3/files/"+driveId(f.src)+"?fields=name,size,videoMediaMetadata&supportsAllDrives=true&key="+encodeURIComponent(S.key));
+      if(!r.ok)continue;
       const j=await r.json(),vm=j.videoMediaMetadata||{};
       S.meta[f.id]={name:j.name,size:Number(j.size)||0,dur:vm.durationMillis?vm.durationMillis/1000:0,w:vm.width||0,h:vm.height||0};
       store.set("rc_meta",S.meta);updateCard(f.id);renderHero();
       if(S.drawerId===f.id)openDrawer(f);
-      if(S.current&&S.current.id===f.id){$("pTitle").textContent=titleOf(f);if(player.classList.contains("frame"))refreshFrameTotals()}
-    }catch(e){why("warn","Métadonnées injoignables — "+titleOf(f),e.message,"Blocage réseau ou CORS. La lecture native peut quand même fonctionner.")}
+      if(S.current&&S.current.id===f.id)$("pTitle").textContent=titleOf(f);
+    }catch(_){}
   }
 }
 function toast(msg,label,fn){
   const t=document.createElement("div");t.className="toast";
   const s=document.createElement("span");s.textContent=msg;t.appendChild(s);
   if(label){const b=document.createElement("button");b.textContent=label;b.onclick=()=>{fn();t.remove()};t.appendChild(b)}
-  $("toasts").appendChild(t);setTimeout(()=>t.remove(),6500);
+  $("toasts").appendChild(t);setTimeout(()=>t.remove(),6000);
 }
 function openDrawer(f){
   S.drawerId=f.id;const m=S.meta[f.id],p=S.pos[f.id],t=thumb(f,900),dv=durOf(f);
-  $("drawer").innerHTML=`<button class="dclose" id="dClose">✕</button>
-    <div class="dart" style="${artStyle(f.id)}">${t?`<img src="${t}" alt="" onerror="this.remove()">`:"🎬"}</div>
-    <h2>${esc(titleOf(f))}</h2>
-    <div class="dchips">
-      ${f.year?`<span class="chip"><em>Année</em><b>${f.year}</b></span>`:""}
-      ${dv?`<span class="chip"><em>Durée</em><b>${fmtT(dv)}</b></span>`:""}
-      ${m&&m.w?`<span class="chip"><em>Résolution</em><b>${m.w}×${m.h}</b></span>`:""}
-      ${m&&m.size?`<span class="chip"><em>Taille</em><b>${fmtB(m.size)}</b></span>`:""}
-      ${p&&p.t>20?`<span class="chip"><em>Reprise</em><b>${fmtT(p.t)}</b></span>`:""}
-    </div>
-    <div class="dacts">
-      <button class="dbtn main" data-d="play">▶ Lire maintenant</button>
-      ${p&&p.t>20?`<button class="dbtn" data-d="resume">Reprendre à ${fmtT(p.t)}</button>`:""}
-      <button class="dbtn" data-d="fav">${S.favs.has(f.id)?"★ Retirer des favoris":"☆ Ajouter aux favoris"}</button>
-      <button class="dbtn" data-d="copy">Copier le lien source</button>
-      ${isDrive(f.src)?`<a class="dbtn" href="https://drive.google.com/file/d/${driveId(f.src)}/view" target="_blank" rel="noopener">Ouvrir dans Drive ↗</a>`:""}
-      <button class="dbtn danger" data-d="del">Supprimer du catalogue</button>
-    </div>`;
+  $("drawer").innerHTML='<button class="dclose" id="dClose">✕</button>'
+    +'<div class="dart" style="'+artStyle(f.id)+'">'+(t?'<img src="'+t+'" alt="" onerror="this.remove()">':"🎬")+'</div>'
+    +'<h2>'+esc(titleOf(f))+'</h2><div class="dchips">'
+    +(f.year?'<span class="chip"><em>Année</em><b>'+f.year+'</b></span>':"")
+    +(dv?'<span class="chip"><em>Durée</em><b>'+fmtT(dv)+'</b></span>':"")
+    +(m&&m.w?'<span class="chip"><em>Résolution</em><b>'+m.w+'×'+m.h+'</b></span>':"")
+    +(m&&m.size?'<span class="chip"><em>Taille</em><b>'+fmtB(m.size)+'</b></span>':"")
+    +(p&&p.t>20?'<span class="chip"><em>Reprise</em><b>'+fmtT(p.t)+'</b></span>':"")
+    +'</div><div class="dacts">'
+    +'<button class="dbtn main" data-d="play">▶ Lire maintenant</button>'
+    +(p&&p.t>20?'<button class="dbtn" data-d="resume">Reprendre à '+fmtT(p.t)+'</button>':"")
+    +'<button class="dbtn" data-d="fav">'+(S.favs.has(f.id)?"★ Retirer des favoris":"☆ Ajouter aux favoris")+'</button>'
+    +'<button class="dbtn" data-d="copy">Copier le lien source</button>'
+    +(isDrive(f.src)?'<a class="dbtn" href="https://drive.google.com/file/d/'+driveId(f.src)+'/view" target="_blank" rel="noopener">Ouvrir dans Drive ↗</a>':"")
+    +'<button class="dbtn danger" data-d="del">Supprimer du catalogue</button></div>';
   $("drawer").classList.add("show");$("scrim").classList.add("show");
   $("dClose").onclick=closeDrawer;
   $("drawer").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{
@@ -700,7 +568,12 @@ $("grid").addEventListener("click",e=>{
   const act=e.target.closest("[data-act]")?.dataset.act;
   if(act==="play"){openPlayer(f);return}
   if(act==="fav"){toggleFav(id);return}
-  if(act==="pick"||S.sel.size>0){S.sel.has(id)?S.sel.delete(id):S.sel.add(id);card.classList.toggle("picked",S.sel.has(id));card.querySelector(".pick").setAttribute("aria-pressed",S.sel.has(id));renderSel();return}
+  if(act==="pick"||S.sel.size>0){
+    S.sel.has(id)?S.sel.delete(id):S.sel.add(id);
+    card.classList.toggle("picked",S.sel.has(id));
+    card.querySelector(".pick").setAttribute("aria-pressed",S.sel.has(id));
+    renderSel();return;
+  }
   openDrawer(f);
 });
 $("selAll").onclick=()=>{compute().forEach(f=>S.sel.add(f.id));render()};
@@ -723,7 +596,7 @@ $("sort").addEventListener("change",e=>{S.sort=e.target.value;render()});
 $("favOnly").onclick=()=>{S.favOnly=!S.favOnly;render()};
 function renderViews(){
   const sel=$("views");
-  sel.innerHTML=`<option value="">Vues enregistrées</option>`+S.views.map(v=>`<option value="${v.id}">${esc(v.name)}</option>`).join("")+`<option value="__save">＋ Enregistrer la vue…</option>`;
+  sel.innerHTML='<option value="">Vues enregistrées</option>'+S.views.map(v=>'<option value="'+v.id+'">'+esc(v.name)+'</option>').join("")+'<option value="__save">＋ Enregistrer la vue…</option>';
   sel.value=S.viewId||"";$("viewDel").hidden=!S.viewId;
 }
 $("views").addEventListener("change",e=>{
@@ -750,7 +623,7 @@ $("viewSave").onclick=()=>{
 };
 $("viewName").addEventListener("keydown",e=>{if(e.key==="Enter")$("viewSave").click()});
 $("keyBtn").onclick=()=>{$("keyPop").classList.toggle("show");$("keyInput").value=S.key};
-$("keySave").onclick=()=>{S.key=$("keyInput").value.trim();writeRaw("rc_key",S.key);$("keyPop").classList.remove("show");$("keyBtn").textContent=S.key?"Clé ✓":"Clé API";why("info","Clé API enregistrée","Lecture directe, métadonnées et durée réelle des films.");enrich()};
+$("keySave").onclick=()=>{S.key=$("keyInput").value.trim();writeKey(S.key);$("keyPop").classList.remove("show");$("keyBtn").textContent=S.key?"Clé ✓":"Clé API";toast("Clé enregistrée.");enrich()};
 if(S.key)$("keyBtn").textContent="Clé ✓";
 function openAdd(){$("addModal").classList.add("show");$("addInput").value="";setTimeout(()=>$("addInput").focus(),50)}
 $("addBtn").onclick=openAdd;$("emptyAdd").onclick=openAdd;
@@ -768,197 +641,113 @@ $("addGo").onclick=()=>{
 };
 $("addInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("addGo").click()});
 
-/* ---------- player ---------- */
-const pv=$("pv"),pf=$("pf"),player=$("player");
+/* ================= LECTEUR RAINBOW ================= */
+const pv=$("pv"),player=$("player");
 let scrub=false,idleT=null,lastSave=0,resumeT=0,stallT=null;
-let chainTimer=null,chainLeft=0,chainTarget=null,chainReason="end";
-let frameTimer=null,frameLeft=0,frameTotal=0,framePaused=false,frameEst=false,frameSrc="";
-const CHAIN_DELAY=5;
-function markIndex(){const i=S.visible.findIndex(f=>f.id===S.current?.id);$("pIndex").textContent=i>=0?("Film "+(i+1)+" / "+S.visible.length):"—"}
-function stopFrameTimer(){if(frameTimer){clearInterval(frameTimer);frameTimer=null}}
-function cancelChain(){if(chainTimer){clearInterval(chainTimer);chainTimer=null}chainTarget=null;$("pnext").classList.remove("show","err")}
-
-function nextOf(){
-  const i=S.visible.findIndex(f=>f.id===S.current?.id);
-  if(i>=0&&S.visible[i+1])return{f:S.visible[i+1],wrapped:false};
-  if(S.listLoop&&S.visible.length)return{f:S.visible[0],wrapped:true};
-  return{f:null,wrapped:false};
+let chainTimer=null,chainLeft=0,chainTarget=null,chainErr=false;
+const DELAY=5;
+const CAUSE={
+  1:["Lecture interrompue","La lecture a été annulée en cours de route."],
+  2:["Coupure réseau","Le flux s'est arrêté : réseau instable ou quota Google atteint."],
+  3:["Codec non supporté","Piste vidéo ou audio non décodable. Privilégie MP4 H.264 + AAC."],
+  4:["Source refusée","Réponse HTML au lieu de vidéo, accès refusé, ou quota de sortie dépassé."]
+};
+function markIndex(){const i=S.visible.findIndex(f=>f.id===S.current&&f.id===S.current.id);$("pIndex").textContent=i>=0?("Film "+(i+1)+" / "+S.visible.length):"—"}
+function srcFor(f){
+  if(!isDrive(f.src))return f.src;
+  if(S.useSw||!S.key)return f.src;
+  return "https://www.googleapis.com/drive/v3/files/"+driveId(f.src)+"?alt=media&supportsAllDrives=true&key="+encodeURIComponent(S.key);
 }
-function startChain(reason){
-  chainReason=reason||"end";
-  if(S.loop&&chainReason!=="error"){return}
-  const n=nextOf();
+function srcLabel(f){return !isDrive(f.src)?"Fichier":(S.useSw||!S.key)?"Service worker":"API directe"}
+function cancelChain(){if(chainTimer){clearInterval(chainTimer);chainTimer=null}chainTarget=null;$("pnext").classList.remove("show","err")}
+function nextFilm(){
+  const i=S.visible.findIndex(f=>S.current&&f.id===S.current.id);
+  if(i>=0&&S.visible[i+1])return{f:S.visible[i+1],wrap:false};
+  if(S.listLoop&&S.visible.length)return{f:S.visible[0],wrap:true};
+  return{f:null,wrap:false};
+}
+function startChain(isError){
+  chainErr=!!isError;
+  const n=nextFilm();
   if(!n.f){
-    if(S.visible.length){chainTarget=S.visible[0];showEndCard()}
-    else{showError("Catalogue vide","Aucun film à enchaîner.","Ajoute un film Drive au catalogue.")}
+    chainTarget=S.visible[0]||null;
+    $("pnextLbl").textContent="Fin du catalogue";
+    $("pnext").classList.remove("err");
+    $("pnextTitle").textContent="Tous les films ont été lus.";
+    $("pnextCnt").textContent="Active « Boucle liste » pour repartir du premier film.";
+    $("pnextTrack").style.display="none";
+    $("pnextNow").textContent="Recommencer la liste";
+    $("pnext").classList.add("show");player.classList.remove("idle");
     return;
   }
-  chainTarget=n.f;chainLeft=CHAIN_DELAY;
-  const lbl=chainReason==="error"?"Film illisible — passage au suivant":chainReason==="timer"?"Fin du film (minuteur)":n.wrapped?(S.visible.length>1?"Reprise de la liste":"Relecture du film"):"Film suivant";
-  $("pnextLbl").textContent=lbl;
-  $("pnext").classList.toggle("err",chainReason==="error");
+  chainTarget=n.f;chainLeft=DELAY;
+  $("pnext").classList.toggle("err",chainErr);
+  $("pnextLbl").textContent=chainErr?"Film illisible — passage au suivant":n.wrap?(S.visible.length>1?"Reprise de la liste":"Relecture du film"):"Film suivant";
   $("pnextTitle").textContent=titleOf(n.f);
-  $("pnextCnt").innerHTML=(chainReason==="error"?"Ce film n'a pas pu être lu. ":"")+'Lecture automatique dans <b id="pnextCount">'+chainLeft+'</b> s';
+  $("pnextCnt").innerHTML=(chainErr?"Ce film n'a pas pu être lu. ":"")+'Lecture automatique dans <b id="pnextCount">'+DELAY+'</b> s';
   $("pnextTrack").style.display="";$("pnextBar").style.width="100%";
-  $("pnextNow").textContent="Lire maintenant";$("pnextCancel").textContent="Annuler";
+  $("pnextNow").textContent="Lire maintenant";
   $("pnext").classList.add("show");player.classList.remove("idle");
-  why(chainReason==="error"?"warn":"info",lbl,"Prochain : "+titleOf(n.f)+" dans "+CHAIN_DELAY+" s.");
   chainTimer=setInterval(()=>{
     chainLeft--;
     const c=$("pnextCount");if(c)c.textContent=Math.max(chainLeft,0);
-    $("pnextBar").style.width=(Math.max(chainLeft,0)/CHAIN_DELAY*100)+"%";
+    $("pnextBar").style.width=(Math.max(chainLeft,0)/DELAY*100)+"%";
     if(chainLeft<=0){const t=chainTarget;cancelChain();if(t)openPlayer(t)}
   },1000);
 }
-function showEndCard(){
-  $("pnextLbl").textContent="Fin du catalogue";$("pnext").classList.remove("err");
-  $("pnextTitle").textContent="Tous les films ont été lus.";
-  $("pnextCnt").textContent="Active « Boucle liste » pour repartir automatiquement du premier film.";
-  $("pnextTrack").style.display="none";
-  $("pnextNow").textContent="Recommencer la liste";$("pnextCancel").textContent="Rester ici";
-  $("pnext").classList.add("show");player.classList.remove("idle");
-}
-$("pnextNow").onclick=()=>{const t=chainTarget;cancelChain();if(t)openPlayer(t)};
+$("pnextNow").onclick=()=>{const t=chainTarget;cancelChain();if(t){S.skipStreak=0;openPlayer(t)}};
 $("pnextCancel").onclick=()=>{
-  const wasErr=chainReason==="error";cancelChain();
-  if(wasErr&&S.current)showError("Film illisible","L'enchaînement a été annulé.","Relance, passe au suivant, ou ouvre « Pourquoi ? ».");
-  else toast("Enchaînement annulé.");
+  const wasErr=chainErr;cancelChain();
+  if(wasErr)fatal("Film illisible","L'enchaînement a été annulé.",true);
 };
-$("pChain").checked=S.chain;$("pListLoop").checked=S.listLoop;$("pLoop").checked=S.loop;$("pSrc").value=S.playMode;
-$("pChain").addEventListener("change",e=>{S.chain=e.target.checked;store.set("rc_chain",S.chain);if(!S.chain)cancelChain();updateFrameBar();why("info","Enchaînement "+(S.chain?"activé":"désactivé"),S.chain?"Fin de film, erreur et minuteur passeront au suivant.":"La lecture s'arrêtera à la fin de chaque film.")});
-$("pListLoop").addEventListener("change",e=>{S.listLoop=e.target.checked;store.set("rc_listloop",S.listLoop);toast(S.listLoop?"Boucle liste activée.":"Boucle liste désactivée.")});
-$("pLoop").addEventListener("change",e=>{S.loop=e.target.checked;store.set("rc_loop",S.loop);pv.loop=S.loop;if(S.loop)cancelChain();updateFrameBar()});
-$("pSrc").addEventListener("change",e=>{
-  S.playMode=e.target.value;writeRaw("rc_playmode",S.playMode);
-  why("info","Source choisie : "+e.target.selectedOptions[0].textContent.replace("Source : ",""),"Réglage mémorisé pour tous les films.");
-  if(S.current){const t=pv.currentTime||undefined;openPlayer(S.current,t)}
-});
-function savePos(){if(pv.ended||player.classList.contains("frame"))return;if(S.current&&pv.duration&&pv.currentTime>5){S.pos[S.current.id]={t:pv.currentTime,d:pv.duration,at:Date.now()};store.set("rc_pos",S.pos)}}
+function fatal(title,msg,force){
+  clearTimeout(stallT);
+  $("perrTitle").textContent=title;$("perrMsg").textContent=msg;
+  $("perrCause").textContent=force?"":"Vérifie la clé API, le partage du fichier, ou le quota Google (reset ~24 h).";
+  $("perr").classList.add("show");$("pspin").classList.remove("show");
+  player.classList.remove("idle");
+}
+function savePos(){if(pv.ended)return;if(S.current&&pv.duration&&pv.currentTime>5){S.pos[S.current.id]={t:pv.currentTime,d:pv.duration,at:Date.now()};store.set("rc_pos",S.pos)}}
 function clearPos(){if(S.current){delete S.pos[S.current.id];store.set("rc_pos",S.pos)}}
-function wake(){player.classList.remove("idle");clearTimeout(idleT);idleT=setTimeout(()=>{if(!pv.paused&&!player.classList.contains("frame")&&!$("why").classList.contains("show")&&!$("pnext").classList.contains("show"))player.classList.add("idle")},2600)}
+function wake(){player.classList.remove("idle");clearTimeout(idleT);idleT=setTimeout(()=>{if(!pv.paused&&!$("pnext").classList.contains("show")&&!$("perr").classList.contains("show"))player.classList.add("idle")},2600)}
 player.addEventListener("pointermove",wake);player.addEventListener("touchstart",wake,{passive:true});
 function seekBg(){
   const d=pv.duration||1,p=(pv.currentTime/d)*100;
   let b=0;try{if(pv.buffered.length)b=(pv.buffered.end(pv.buffered.length-1)/d)*100}catch(_){}
-  $("pSeek").style.background=`linear-gradient(90deg,var(--cyan) ${p}%,rgba(43,217,254,.25) ${p}%,rgba(43,217,254,.25) ${b}%,var(--raised) ${b}%)`;
+  $("pSeek").style.background="linear-gradient(90deg,var(--cyan) "+p+"%,rgba(43,217,254,.25) "+p+"%,rgba(43,217,254,.25) "+b+"%,var(--raised) "+b+"%)";
 }
-
-/* ----- minuteur d'enchaînement pour le lecteur Drive intégré ----- */
-function refreshFrameTotals(){
-  if(!S.current)return;
-  const d=resolveDur(S.current);
-  const delta=d.sec-frameTotal;
-  frameTotal=d.sec;frameEst=d.est;frameSrc=d.src;
-  if(delta!==0)frameLeft=Math.max(5,frameLeft+delta);
-  updateFrameBar();
-}
-function startFrameTimer(){
-  stopFrameTimer();
-  if(!S.current)return;
-  const d=resolveDur(S.current);
-  frameTotal=d.sec;frameLeft=d.sec;frameEst=d.est;frameSrc=d.src;framePaused=false;
-  updateFrameBar();
-  why(d.est?"warn":"info","Minuteur d'enchaînement armé",d.est?"Durée inconnue : estimation à 90 min. Ajuste avec −5 / +5 min pour caler la fin réelle.":"Durée réelle : "+fmtT(d.sec)+" ("+d.src+").","À zéro, le film suivant démarre automatiquement.");
-  frameTimer=setInterval(()=>{
-    if(framePaused)return;
-    frameLeft--;updateFrameBar();
-    if(frameLeft<=0){
-      stopFrameTimer();
-      if(S.chain&&!S.loop)startChain("timer");
-      else why("info","Film terminé (minuteur)","Enchaînement coupé : le film suivant n'a pas été lancé.","Active « Enchaîner » pour repartir automatiquement.");
-    }
-  },1000);
-}
-function updateFrameBar(){
-  $("fCount").textContent=fmtT(frameLeft);
-  $("fTotal").textContent="sur "+fmtT(frameTotal)+(frameEst?" · estimée":" · "+frameSrc.replace("durée ",""));
-  $("fPause").textContent=framePaused?"▶ Minuteur":"⏸ Minuteur";
-  $("fOff").hidden=S.chain&&!S.loop;
-  $("fOff").textContent=S.loop?"Boucle film active":"Enchaînement coupé";
-}
-$("fPause").onclick=()=>{framePaused=!framePaused;updateFrameBar();toast(framePaused?"Minuteur suspendu.":"Minuteur relancé.")};
-$("fMinus").onclick=()=>{frameLeft=Math.max(5,frameLeft-300);frameTotal=Math.max(5,frameTotal-300);updateFrameBar()};
-$("fPlus").onclick=()=>{frameLeft+=300;frameTotal+=300;updateFrameBar()};
-$("fNext").onclick=()=>advanceNow();
-$("fBack").onclick=()=>{if(!S.current)return;S.playMode="auto";writeRaw("rc_playmode","auto");$("pSrc").value="auto";openPlayer(S.current)};
-pf.addEventListener("load",()=>{
-  if(!pf.getAttribute("src")||!S.current)return;
-  S.skipStreak=0;
-  setNow("Lecteur Drive intégré",titleOf(S.current)+" · enchaînement par minuteur.");
-  why("ok","Lecteur Drive chargé","La fin n'est pas détectable en iframe : le minuteur prend le relais.");
-  startFrameTimer();
-});
-
-function advanceNow(){
-  const n=nextOf();
-  if(n.f){cancelChain();openPlayer(n.f)}
-  else if(S.visible.length){cancelChain();openPlayer(S.visible[0])}
-  else toast("Catalogue vide.");
-}
-function loadCandidate(at){
-  const c=S.cands[S.ci];
-  if(!c){handleFatal("Aucune source disponible","Toutes les voies ont été tentées pour ce film.");return}
-  $("pSrcTag").textContent=c.label;
+function load(at){
+  const f=S.current;if(!f)return;
+  $("pSrcTag").textContent=srcLabel(f);
   $("perr").classList.remove("show");
-  clearTimeout(stallT);stopFrameTimer();
-  if(c.kind==="iframe"){
-    player.classList.add("frame");
-    pv.pause();pv.removeAttribute("src");pv.load();
-    pf.src=c.url;$("pspin").classList.remove("show");
-    player.classList.remove("idle");
-    const d=resolveDur(S.current);
-    frameTotal=d.sec;frameLeft=d.sec;frameEst=d.est;frameSrc=d.src;framePaused=false;updateFrameBar();
-    setNow("Lecteur Drive intégré",titleOf(S.current)+" · enchaînement par minuteur.");
-    why("info","Ouverture du lecteur Drive intégré","Contrôles Google. L'enchaînement reste garanti par le minuteur ("+fmtT(d.sec)+").");
-    return;
-  }
-  player.classList.remove("frame");pf.removeAttribute("src");
   $("pspin").classList.add("show");
-  pv.src=c.url;pv.load();
+  clearTimeout(stallT);
+  pv.src=srcFor(f);pv.load();
   pv.volume=Number($("pVol").value);pv.playbackRate=Number($("pSpeed").value);pv.loop=S.loop;syncMute();
   resumeT=at!=null?at:0;
-  setNow("Tentative : "+c.label,titleOf(S.current));
-  why("info","Ouverture de la source « "+c.label+" »",titleOf(S.current));
-  stallT=setTimeout(()=>{
-    if(pv.readyState<2&&S.current)why("warn","Chargement lent sur « "+c.label+" »","Aucune image après 20 s. Fichier lourd sans faststart, réseau lent, ou source muette.","Si la lecture échoue, le film sera automatiquement sauté.");
-  },20000);
+  stallT=setTimeout(()=>{if(pv.readyState<2&&S.current)fatal("Chargement trop long","Aucune image après 25 s sur « "+srcLabel(f)+" ».")},25000);
   pv.play().catch(()=>{});
 }
-function handleFatal(title,detail){
-  clearTimeout(stallT);stopFrameTimer();
-  S.skipStreak++;
-  const limit=Math.max(1,S.visible.length);
-  if(S.skipStreak>=limit){
-    why("bad","Cycle complet sans lecture réussie",limit+" film(s) consécutifs illisibles : l'enchaînement automatique est suspendu pour éviter une boucle infinie.","Vérifie la clé, le partage et le quota, puis relance.");
-    showError("Aucun film lisible",detail,"Tout le catalogue a été parcouru sans succès — quota ou clé en cause.");
-    return;
-  }
-  why("warn",title,detail,"Passage automatique au film suivant.");
-  if(S.chain)startChain("error");
-  else showError(title,detail,"Active « Enchaîner » pour sauter automatiquement les films illisibles.");
-}
-function showError(title,msg,cause){
-  $("perrTitle").textContent=title;$("perrMsg").textContent=msg;$("perrCause").textContent=cause||"";
-  $("perr").classList.add("show");$("pspin").classList.remove("show");
-  player.classList.remove("idle");setNow(title,msg);
-}
 function openPlayer(f,at){
-  cancelChain();clearTimeout(stallT);stopFrameTimer();
-  S.current=f;S.cands=candidates(f);S.ci=0;
-  $("pTitle").textContent=titleOf(f);markIndex();
+  cancelChain();clearTimeout(stallT);
+  S.current=f;S.useSw=!S.key;
+  $("pTitle").textContent=titleOf(f);
   $("presume").classList.remove("show");
   player.classList.add("show");document.body.style.overflow="hidden";
+  compute();markIndex();
   const p=S.pos[f.id];
   let start=at;
-  if(start==null&&p&&p.t>20&&p.t<(p.d||1e9)-20){start=p.t;$("presumeTxt").textContent="Reprendre à "+fmtT(p.t)+" ?";$("presume").classList.add("show")}
-  loadCandidate(start);wake();
+  if(start==null&&p&&p.t>20&&p.t<(p.d||1e9)-20){
+    start=p.t;$("presumeTxt").textContent="Reprendre à "+fmtT(p.t)+" ?";$("presume").classList.add("show");
+  }
+  load(start);wake();render();
 }
 function closePlayer(){
-  cancelChain();clearTimeout(stallT);stopFrameTimer();savePos();
-  pv.pause();pv.removeAttribute("src");pv.load();pf.removeAttribute("src");
-  player.classList.remove("show","idle","frame");document.body.style.overflow="";
+  cancelChain();clearTimeout(stallT);savePos();
+  pv.pause();pv.removeAttribute("src");pv.load();
+  player.classList.remove("show","idle");document.body.style.overflow="";
   $("presume").classList.remove("show");$("pspin").classList.remove("show");$("perr").classList.remove("show");
-  S.current=null;S.skipStreak=0;setNow("Aucune lecture en cours","Ouvre un film : le journal se remplit en direct.");render();
+  S.current=null;S.skipStreak=0;render();
 }
 $("pClose").onclick=closePlayer;
 $("pPlay").onclick=()=>{cancelChain();pv.paused?pv.play().catch(()=>{}):pv.pause()};
@@ -969,13 +758,10 @@ pv.addEventListener("loadedmetadata",()=>{
   $("pSeek").max=pv.duration||100;
   $("pTime").textContent=fmtT(pv.currentTime)+" / "+fmtT(pv.duration);
   if(resumeT>0){pv.currentTime=resumeT;resumeT=0;$("presume").classList.remove("show")}
-  const c=S.cands[S.ci];
   if(S.current&&isDrive(S.current.src)&&pv.duration>0){
     const m=S.meta[S.current.id]||{};
-    if(!m.dur){m.dur=pv.duration;S.meta[S.current.id]=m;store.set("rc_meta",S.meta);updateCard(S.current.id)}
+    if(!m.dur){m.dur=pv.duration;S.meta[S.current.id]=m;store.set("rc_meta",S.meta);updateCard(S.current.id);renderHero()}
   }
-  setNow("Lecture via "+(c?c.label:"source"),titleOf(S.current)+" · "+fmtT(pv.duration)+" · "+pv.videoWidth+"×"+pv.videoHeight);
-  why("ok","Flux ouvert via « "+(c?c.label:"source")+" »","Durée "+fmtT(pv.duration)+" · "+pv.videoWidth+"×"+pv.videoHeight+".");
 });
 pv.addEventListener("playing",()=>{S.skipStreak=0;$("pspin").classList.remove("show");$("perr").classList.remove("show")});
 pv.addEventListener("timeupdate",()=>{
@@ -987,33 +773,43 @@ pv.addEventListener("progress",seekBg);
 pv.addEventListener("waiting",()=>$("pspin").classList.add("show"));
 pv.addEventListener("canplay",()=>$("pspin").classList.remove("show"));
 pv.addEventListener("ended",()=>{
-  clearPos();player.classList.remove("idle");
+  clearPos();player.classList.remove("idle");render();
   if(S.loop)return;
-  if(S.chain)startChain("end");
-  else{showEndCard();why("info","Film terminé","Enchaînement coupé : le film suivant n'a pas été lancé.","Active « Enchaîner ».")}
+  if(S.chain)startChain(false);
+  else startChain(false);
 });
 pv.addEventListener("error",()=>{
   if(!pv.getAttribute("src")||!S.current)return;
   clearTimeout(stallT);
-  const code=pv.error?pv.error.code:0;
-  const pair=MEDIA_CAUSE[code]||["Erreur inconnue","Le navigateur n'a pas précisé la cause."];
-  const failed=S.cands[S.ci];
   const t=pv.currentTime||0;
-  S.ci++;
-  if(S.ci<S.cands.length){
-    why("warn",pair[0]+" sur « "+(failed?failed.label:"source")+" »",pair[1],"Bascule sur « "+S.cands[S.ci].label+" ».");
-    toast("« "+(failed?failed.label:"source")+" » a échoué — passage à « "+S.cands[S.ci].label+" ».");
-    loadCandidate(t>1?t:undefined);
-  }else{
-    handleFatal(pair[0]+" — "+titleOf(S.current),pair[1]);
+  if(isDrive(S.current.src)&&!S.useSw&&S.key){
+    S.useSw=true;
+    toast("API directe indisponible — lecture via le service worker.");
+    load(t>1?t:undefined);
+    return;
   }
+  const pair=CAUSE[pv.error?pv.error.code:0]||["Erreur de lecture","Cause non précisée par le navigateur."];
+  S.skipStreak++;
+  if(S.skipStreak>=Math.max(1,S.visible.length)){
+    fatal("Aucun film lisible",pair[1]+" Tout le catalogue a été parcouru sans succès.",true);
+    return;
+  }
+  if(S.chain)startChain(true);
+  else fatal(pair[0],pair[1]);
 });
-$("pRetry").onclick=()=>{if(S.current){S.skipStreak=0;const t=pv.currentTime||undefined;S.cands=candidates(S.current);S.ci=0;loadCandidate(t)}};
-$("pSkip").onclick=()=>{S.skipStreak=0;$("perr").classList.remove("show");advanceNow()};
-$("pFrame").onclick=()=>{
-  if(!S.current||!isDrive(S.current.src))return;
-  S.cands=[{kind:"iframe",url:frameUrl(driveId(S.current.src)),label:"Lecteur Drive"}];S.ci=0;loadCandidate();
-};
+function swapSource(){
+  if(!S.current)return;
+  if(!isDrive(S.current.src)){toast("Ce film n'a qu'une seule source.");return}
+  if(!S.key&&S.useSw){toast("Renseigne la clé API pour activer la lecture directe.");return}
+  S.useSw=!S.useSw;
+  const t=pv.currentTime||undefined;
+  $("perr").classList.remove("show");
+  load(t>1?t:undefined);
+  toast("Source : "+srcLabel(S.current));
+}
+$("pSwap").onclick=swapSource;$("pSwap2").onclick=swapSource;
+$("pRetry").onclick=()=>{if(S.current){S.skipStreak=0;S.useSw=!S.key;load(pv.currentTime||undefined)}};
+$("pSkip").onclick=()=>{S.skipStreak=0;$("perr").classList.remove("show");const n=nextFilm();if(n.f)openPlayer(n.f);else if(S.visible.length)openPlayer(S.visible[0]);else toast("Catalogue vide.")};
 $("pSeek").addEventListener("input",()=>{cancelChain();scrub=true;pv.currentTime=Number($("pSeek").value);seekBg();$("pTime").textContent=fmtT(pv.currentTime)+" / "+fmtT(pv.duration)});
 $("pSeek").addEventListener("change",()=>{scrub=false});
 $("pVol").addEventListener("input",e=>{pv.volume=Number(e.target.value);pv.muted=false;syncMute()});
@@ -1023,76 +819,31 @@ $("pSpeed").addEventListener("change",e=>pv.playbackRate=Number(e.target.value))
 $("pFull").onclick=()=>{document.fullscreenElement?document.exitFullscreen().catch(()=>{}):player.requestFullscreen?.().catch(()=>{})};
 if(!document.pictureInPictureEnabled)$("pPip").style.display="none";
 $("pPip").onclick=()=>{document.pictureInPictureElement?document.exitPictureInPicture().catch(()=>{}):pv.requestPictureInPicture?.().catch(()=>{})};
+$("pChain").checked=S.chain;$("pListLoop").checked=S.listLoop;$("pLoop").checked=S.loop;
+$("pChain").addEventListener("change",e=>{S.chain=e.target.checked;store.set("rc_chain",S.chain);if(!S.chain)cancelChain();toast(S.chain?"Enchaînement activé.":"Enchaînement désactivé.")});
+$("pListLoop").addEventListener("change",e=>{S.listLoop=e.target.checked;store.set("rc_listloop",S.listLoop);toast(S.listLoop?"Boucle liste activée.":"Boucle liste désactivée.")});
+$("pLoop").addEventListener("change",e=>{S.loop=e.target.checked;store.set("rc_loop",S.loop);pv.loop=S.loop;if(S.loop)cancelChain()});
 function step(d){
   if(!S.visible.length){toast("Catalogue vide.");return}
-  let i=S.visible.findIndex(f=>f.id===S.current?.id);
+  let i=S.visible.findIndex(f=>S.current&&f.id===S.current.id);
   let j=i<0?(d>0?0:S.visible.length-1):i+d;
   if(j<0||j>=S.visible.length){
-    if(S.listLoop){j=(j+S.visible.length)%S.visible.length;toast(j===0?"Retour au début de la liste.":"Retour à la fin de la liste.")}
+    if(S.listLoop)j=(j+S.visible.length)%S.visible.length;
     else{toast(d>0?"Dernier film du catalogue.":"Premier film du catalogue.");return}
   }
-  savePos();openPlayer(S.visible[j]);
+  savePos();S.skipStreak=0;openPlayer(S.visible[j]);
 }
 $("pNext").onclick=()=>step(1);$("pPrev").onclick=()=>step(-1);
 $("presumeYes").onclick=()=>{if(S.current&&S.pos[S.current.id])pv.currentTime=S.pos[S.current.id].t;$("presume").classList.remove("show")};
 $("presumeNo").onclick=()=>{pv.currentTime=0;clearPos();$("presume").classList.remove("show")};
 pv.addEventListener("dblclick",()=>$("pFull").click());
-
-/* ---------- test des sources ---------- */
-function probeNative(src,ms){
-  return new Promise(res=>{
-    const v=document.createElement("video");
-    v.muted=true;v.preload="metadata";v.playsInline=true;
-    let done=false;
-    const fin=(ok,d)=>{if(done)return;done=true;clearTimeout(t);v.removeAttribute("src");try{v.load()}catch(_){}v.remove();res({ok,d})};
-    const t=setTimeout(()=>fin(false,"aucune image après "+Math.round(ms/1000)+" s"),ms);
-    v.addEventListener("loadedmetadata",()=>fin(true,"durée "+fmtT(v.duration)+" · "+v.videoWidth+"×"+v.videoHeight));
-    v.addEventListener("error",()=>fin(false,(MEDIA_CAUSE[v.error?v.error.code:0]||["erreur"])[0]));
-    $("probeHost").appendChild(v);v.src=src;v.load();
-  });
-}
-$("whyProbe").onclick=async()=>{
-  const f=S.current||library().find(x=>isDrive(x.src));
-  if(!f){why("warn","Aucun film à tester","Ajoute un film Drive au catalogue.");return}
-  if(!isDrive(f.src)){why("info","Film non-Drive","Ce film est servi par une URL web classique.");return}
-  const id=driveId(f.src);
-  $("whyProbe").disabled=true;
-  why("info","Test des sources — "+titleOf(f),"Comparaison des voies disponibles.");
-  if(S.key){
-    try{
-      const r=await fetch("https://www.googleapis.com/drive/v3/files/"+id+"?fields=name,size,mimeType,videoMediaMetadata&supportsAllDrives=true&key="+encodeURIComponent(S.key));
-      if(r.ok){
-        const j=await r.json(),vm=j.videoMediaMetadata||{};
-        why("ok","Métadonnées accessibles",(j.name||id)+" · "+fmtB(j.size)+" · durée "+(vm.durationMillis?fmtT(vm.durationMillis/1000):"inconnue"),"Clé, partage et API valides.");
-        if(vm.durationMillis){const m=S.meta[f.id]||{};m.dur=vm.durationMillis/1000;S.meta[f.id]=m;store.set("rc_meta",S.meta);if(player.classList.contains("frame"))refreshFrameTotals()}
-      }else{let d="";try{const j=await r.json();d=(j.error&&j.error.message)||""}catch(_){}why("bad","Métadonnées refusées","HTTP "+r.status+(d?" · "+d:""),"Corrige le partage ou la clé.")}
-    }catch(e){why("warn","Métadonnées bloquées",e.message,"Blocage réseau/CORS — la lecture native peut malgré tout marcher.")}
-    const a=await probeNative(apiUrl(id),15000);
-    why(a.ok?"ok":"bad","Lecture native — API directe",a.d,a.ok?"Source fonctionnelle.":"Essaie « Service worker ».");
-  }else why("warn","Clé API absente","Seule la voie service worker est disponible.","Renseigne la clé via « Clé API ».");
-  if(navigator.serviceWorker&&navigator.serviceWorker.controller){
-    const b=await probeNative(f.src,15000);
-    why(b.ok?"ok":"bad","Lecture native — service worker",b.d,b.ok?"Source fonctionnelle.":"Vérifie que sw.js est à jour.");
-  }else why("warn","Service worker inactif","Il ne contrôle pas cette page.","Recharge avec Ctrl+Maj+R.");
-  $("whyProbe").disabled=false;
-};
-
 document.addEventListener("keydown",e=>{
-  if(e.key==="Escape"&&$("why").classList.contains("show")){closeWhy();return}
   if(player.classList.contains("show")){
     if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
     const k=e.key;
     if(k==="Escape"){closePlayer();return}
-    if(k==="?"){openWhy();return}
     if(k==="n"){step(1);return}
     if(k==="p"){step(-1);return}
-    if(player.classList.contains("frame")){
-      if(k===" "){e.preventDefault();$("fPause").click()}
-      else if(k==="ArrowRight")$("fPlus").click();
-      else if(k==="ArrowLeft")$("fMinus").click();
-      else if(k==="f")$("pFull").click();
-      return;
-    }
     if(k===" "||k==="k"){e.preventDefault();$("pPlay").click()}
     else if(k==="ArrowRight"){cancelChain();pv.currentTime=Math.min((pv.duration||0),pv.currentTime+10);wake()}
     else if(k==="ArrowLeft"){cancelChain();pv.currentTime=Math.max(0,pv.currentTime-10);wake()}
@@ -1100,11 +851,11 @@ document.addEventListener("keydown",e=>{
     else if(k==="ArrowDown"){e.preventDefault();pv.volume=Math.max(0,pv.volume-.1);$("pVol").value=pv.volume;syncMute()}
     else if(k==="m")$("pMute").click();
     else if(k==="f")$("pFull").click();
+    else if(k==="s")swapSource();
     return;
   }
   if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)){if(e.key==="Escape")e.target.blur();return}
   if(e.key==="/"){e.preventDefault();$("q").focus()}
-  else if(e.key==="?")openWhy();
   else if(e.key==="Escape"){
     if($("addModal").classList.contains("show"))$("addModal").classList.remove("show");
     else if($("viewModal").classList.contains("show"))$("viewModal").classList.remove("show");
@@ -1118,12 +869,12 @@ function measure(){document.documentElement.style.setProperty("--head",top.offse
 if("ResizeObserver" in window)new ResizeObserver(measure).observe(top);
 window.addEventListener("resize",measure);measure();
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{})}
-renderViews();renderWhy();updateWhyBadge();
-$("grid").innerHTML=Array.from({length:8},()=>`<div class="skel"><div class="a"></div><div class="b"></div></div>`).join("");
+renderViews();
+$("grid").innerHTML=Array.from({length:8},()=>'<div class="skel"><div class="a"></div><div class="b"></div></div>').join("");
 fetch("videos.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{
-  S.base=(Array.isArray(j)?j:(j.videos||[])).map(f=>({...f,id:hid(f.src)}));
+  S.base=(Array.isArray(j)?j:(j.videos||[])).filter(f=>f&&f.src).map(f=>({...f,id:hid(f.src)}));
   render();enrich();
-}).catch(()=>{S.base=[];render();why("bad","videos.json introuvable","Le catalogue distant n'a pas pu être chargé.","Vérifie que videos.json est à la racine du dépôt.")});
+}).catch(()=>{S.base=[];render();toast("videos.json introuvable — catalogue local uniquement.")});
 })();
 </script>
 </body>
