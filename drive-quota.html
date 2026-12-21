@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#07080D">
+<title>Rainbow Cinema — Quotas Google Drive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07080D;--surface:#0D1017;--raised:#131826;--line:#1E2536;
+  --ink:#EDEFF7;--muted:#9AA3B5;--faint:#5C6577;
+  --red:#FF3B5C;--orange:#FF8A3D;--amber:#FFC53D;--green:#3DDC84;
+  --cyan:#2BD9FE;--blue:#4D7CFE;--violet:#A46BFF;--magenta:#FF4FD8;
+  --spectrum:linear-gradient(90deg,var(--red),var(--orange),var(--amber),var(--green),var(--cyan),var(--blue),var(--violet),var(--magenta));
+  --mono:'JetBrains Mono',ui-monospace,monospace;--ui:'Space Grotesk',system-ui,sans-serif;--display:'Fraunces',Georgia,serif;
+  --head:64px;
+}
+*{margin:0;padding:0;box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--blue) var(--surface)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:var(--surface)}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--blue),var(--violet));border-radius:8px;border:2px solid var(--surface)}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--cyan),var(--magenta))}
+body{background:var(--bg);color:var(--ink);font-family:var(--ui);min-height:100vh;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:-20%;z-index:0;pointer-events:none;
+  background:radial-gradient(640px 420px at 10% 6%,rgba(164,107,255,.13),transparent 60%),
+  radial-gradient(720px 520px at 90% 18%,rgba(77,124,254,.11),transparent 60%),
+  radial-gradient(520px 420px at 50% 100%,rgba(255,79,216,.06),transparent 60%);
+  animation:drift 28s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(3%,2%) scale(1.04)}}
+body::after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.05;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+header{position:fixed;top:0;left:0;right:0;z-index:60;background:rgba(7,8,13,.85);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+header::after{content:"";display:block;height:2px;background:var(--spectrum);background-size:200% 100%;animation:beam 10s linear infinite}
+@keyframes beam{to{background-position:200% 0}}
+.bar{max-width:1320px;margin:0 auto;min-height:64px;padding:10px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:700;font-size:17px;letter-spacing:.14em;white-space:nowrap}
+.brand b:nth-child(1){color:var(--red)}.brand b:nth-child(2){color:var(--orange)}.brand b:nth-child(3){color:var(--amber)}.brand b:nth-child(4){color:var(--green)}.brand b:nth-child(5){color:var(--cyan)}.brand b:nth-child(6){color:var(--blue)}.brand b:nth-child(7){color:var(--violet)}
+.tag{font-size:12px;color:var(--muted);border:1px solid var(--line);padding:5px 12px;border-radius:99px;background:var(--surface)}
+.spacer{flex:1}
+.hbtn{border:1px solid var(--line);background:var(--raised);color:var(--muted);border-radius:99px;padding:8px 14px;font-size:12px;font-weight:600;cursor:pointer;transition:.2s;text-decoration:none;white-space:nowrap}
+.hbtn:hover{color:var(--cyan);border-color:var(--cyan)}
+.hbtn.add{background:linear-gradient(120deg,var(--blue),var(--violet) 60%,var(--magenta));color:#07080D;border:none;font-weight:700}
+.hbtn.add:hover{filter:brightness(1.15);color:#07080D}
+.hbtn:disabled{opacity:.45;cursor:not-allowed}
+main{position:relative;z-index:2;max-width:1320px;margin:0 auto;padding:calc(var(--head) + 30px) 22px 70px;display:grid;grid-template-columns:400px 1fr;gap:22px;align-items:start}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;animation:rise .55s cubic-bezier(.2,.8,.2,1) both}
+.col{display:grid;gap:22px}
+.col .card:nth-child(2){animation-delay:.08s}.col .card:nth-child(3){animation-delay:.16s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+h2{font-family:var(--display);font-weight:600;font-size:20px;margin-bottom:16px;display:flex;align-items:center;gap:10px}
+h2::before{content:"";width:14px;height:3px;border-radius:2px;background:var(--spectrum)}
+.meter{background:var(--raised);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:18px;position:relative;overflow:hidden}
+.meter::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:var(--spectrum);opacity:.7}
+.meter .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--cyan);text-transform:uppercase}
+.meter .big{font-family:var(--display);font-weight:900;font-size:clamp(40px,6vw,64px);line-height:1.05;margin:6px 0 2px}
+.meter .big small{font-family:var(--mono);font-size:14px;font-weight:600;color:var(--muted);letter-spacing:.06em}
+.meter .sub{font-size:12px;color:var(--muted);line-height:1.55}
+.ref{display:grid;gap:10px}
+.refrow{background:var(--raised);border:1px solid var(--line);border-radius:11px;padding:12px 14px}
+.refrow .top{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.refrow b{font-size:13px}
+.refrow .val{font-family:var(--mono);font-size:13px;color:var(--cyan);white-space:nowrap}
+.refrow p{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.55}
+.pill{font-family:var(--mono);font-size:9px;letter-spacing:.1em;padding:3px 8px;border-radius:99px;text-transform:uppercase;flex:none}
+.pill.doc{color:var(--green);border:1px solid rgba(61,220,132,.4)}
+.pill.obs{color:var(--amber);border:1px solid rgba(255,197,61,.4)}
+.ctl{margin-bottom:16px}
+.ctl .row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px}
+.ctl label{font-size:12px;color:var(--muted);font-weight:500}
+.ctl output{font-family:var(--mono);font-size:13px;color:var(--ink)}
+input[type=range]{width:100%;height:6px;border-radius:99px;-webkit-appearance:none;appearance:none;background:var(--raised);border:1px solid var(--line);cursor:pointer;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--spectrum);box-shadow:0 0 12px rgba(43,217,254,.6);cursor:grab}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border:none;border-radius:50%;background:var(--cyan)}
+input[type=range]:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.gauge{margin-bottom:16px}
+.gauge .gl{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--muted);margin-bottom:6px}
+.gauge .gl b{font-family:var(--mono);font-size:13px;color:var(--ink)}
+.gtrack{height:9px;border-radius:99px;background:var(--raised);border:1px solid var(--line);overflow:hidden}
+.gtrack i{display:block;height:100%;width:0;background:var(--spectrum);transition:width .5s cubic-bezier(.2,.8,.2,1),background .3s}
+.gtrack i.warn{background:linear-gradient(90deg,var(--amber),var(--orange))}
+.gtrack i.bad{background:linear-gradient(90deg,var(--orange),var(--red))}
+.gauge .gs{font-size:11px;color:var(--faint);margin-top:5px;font-family:var(--mono)}
+.verdict{border-radius:11px;padding:12px 15px;font-size:13px;line-height:1.55;border:1px solid var(--line);background:var(--raised)}
+.verdict.ok{border-color:rgba(61,220,132,.45);color:var(--green)}
+.verdict.warn{border-color:rgba(255,197,61,.45);color:var(--amber)}
+.verdict.bad{border-color:rgba(255,59,92,.45);color:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+td.t{font-weight:600;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+td.n{font-family:var(--mono);color:var(--muted);white-space:nowrap}
+td.v{font-family:var(--mono);color:var(--cyan);white-space:nowrap;font-weight:600}
+.empty{color:var(--faint);font-size:12px;padding:14px 4px;line-height:1.6}
+select,textarea{width:100%;background:var(--raised);border:1px solid var(--line);border-radius:10px;color:var(--ink);font-family:var(--mono);font-size:12px;padding:10px 12px;outline:none;transition:.2s}
+select:focus,textarea:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(43,217,254,.13)}
+textarea{min-height:88px;resize:vertical;line-height:1.6}
+.proberow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.proberow select{flex:1;min-width:180px}
+.out{background:#05060A;border:1px solid var(--line);border-radius:10px;padding:12px;font-family:var(--mono);font-size:11.5px;line-height:1.8;margin-top:12px;max-height:220px;overflow-y:auto;white-space:pre-wrap;word-break:break-word;color:var(--muted)}
+.out .ok{color:var(--green)}.out .warn{color:var(--amber)}.out .bad{color:var(--red)}.out .sys{color:var(--cyan)}
+.decode{margin-top:12px;border-radius:11px;padding:13px 15px;font-size:12.5px;line-height:1.6;border:1px solid var(--line);background:var(--raised);display:none}
+.decode.show{display:block;animation:rise .3s both}
+.decode b{display:block;margin-bottom:4px;font-size:13px}
+.decode.ok{border-color:rgba(61,220,132,.45)}.decode.ok b{color:var(--green)}
+.decode.warn{border-color:rgba(255,197,61,.45)}.decode.warn b{color:var(--amber)}
+.decode.bad{border-color:rgba(255,59,92,.45)}.decode.bad b{color:var(--red)}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.note{font-size:11px;color:var(--faint);line-height:1.65;border-top:1px dashed var(--line);padding-top:12px;margin-top:14px}
+.note code{font-family:var(--mono);color:var(--amber)}
+footer{position:relative;z-index:2;max-width:1320px;margin:0 auto;padding:0 22px 50px;display:flex;gap:10px;flex-wrap:wrap}
+.tip{font-size:11px;color:var(--muted);border:1px dashed var(--line);border-radius:99px;padding:7px 14px;background:rgba(13,16,23,.6)}
+.tip code{font-family:var(--mono);color:var(--amber)}
+@media(max-width:980px){main{grid-template-columns:1fr;padding:calc(var(--head) + 24px) 14px 50px}.bar{padding:10px 14px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header id="top">
+  <div class="bar">
+    <div class="brand"><b>R</b><b>A</b><b>I</b><b>N</b><b>B</b><b>O</b><b>W</b> CINEMA</div>
+    <div class="tag">Quotas &amp; consommation</div>
+    <div class="spacer"></div>
+    <a class="hbtn" href="index.html">← Player</a>
+    <a class="hbtn" href="drive-test.html">Diagnostic</a>
+    <button class="hbtn" id="copySum">Copier le bilan</button>
+  </div>
+</header>
+
+<main>
+  <div class="col">
+    <section class="card">
+      <div class="meter">
+        <div class="lbl">Lectures complètes / jour / fichier</div>
+        <div class="big"><span id="mViews">—</span> <small>avant plafond</small></div>
+        <div class="sub" id="mSub">Basé sur la taille moyenne du catalogue et le plafond de sortie de référence.</div>
+      </div>
+      <h2>Référence Google</h2>
+      <div class="ref">
+        <div class="refrow"><div class="top"><b>Stockage compte</b><span class="pill doc">documenté</span><span class="val">15 Go</span></div><p>Partagé entre Drive, Gmail et Photos. Au-delà : offre payante Google One.</p></div>
+        <div class="refrow"><div class="top"><b>Envoi (upload)</b><span class="pill doc">documenté</span><span class="val">750 Go / jour</span></div><p>Par compte et par jour. Concerne l'ajout de fichiers, pas la lecture.</p></div>
+        <div class="refrow"><div class="top"><b>Requêtes API Drive</b><span class="pill doc">documenté</span><span class="val">≈ 12 000 / min</span></div><p>Par projet (≈ 1 200/min par utilisateur). Chaque <code>alt=media</code> et chaque seek (Range) compte pour 1. Visible dans Cloud Console → Quotas.</p></div>
+        <div class="refrow"><div class="top"><b>Sortie lecture / fichier</b><span class="pill obs">observé</span><span class="val">~750 Go / jour</span></div><p>Plafond non publié : erreur <code>403 downloadQuotaExceeded</code> ou « too many users have viewed or downloaded this file recently ». Réinitialisation sous ~24 h. Valeur empirique, ajustable ci-contre.</p></div>
+      </div>
+      <div class="note">En usage personnel (quelques personnes, quelques films par jour), la limite de sortie est Practiquement inatteignable : le goulot réel serait le quota de requêtes, lui-même très large.</div>
+    </section>
+
+    <section class="card">
+      <h2>Décodeur d'erreur</h2>
+      <textarea id="errIn" placeholder="Colle ici un message ou un JSON d'erreur Google (403, quotaExceeded, downloadQuotaExceeded…)" spellcheck="false"></textarea>
+      <div class="decode" id="errOut"></div>
+    </section>
+  </div>
+
+  <div class="col">
+    <section class="card">
+      <h2>Simulateur de consommation</h2>
+      <div class="ctl"><div class="row"><label for="sViews">Lectures complètes par jour (tout catalogue)</label><output id="oViews"></output></div><input type="range" id="sViews" min="1" max="600" step="1"></div>
+      <div class="ctl"><div class="row"><label for="sSize">Taille moyenne d'un film (Go)</label><output id="oSize"></output></div><input type="range" id="sSize" min="0.2" max="12" step="0.1"></div>
+      <div class="ctl"><div class="row"><label for="sSeeks">Seeks / avancements par lecture</label><output id="oSeeks"></output></div><input type="range" id="sSeeks" min="0" max="200" step="1"></div>
+      <div class="ctl"><div class="row"><label for="sCap">Plafond de sortie de référence (Go / jour / fichier)</label><output id="oCap"></output></div><input type="range" id="sCap" min="100" max="1500" step="10"></div>
+      <div class="ctl"><div class="row"><label for="sWin">Fenêtre de concentration des lectures (min)</label><output id="oWin"></output></div><input type="range" id="sWin" min="5" max="1440" step="5"></div>
+      <div class="acts">
+        <button class="hbtn" id="autoSize">Taille = moyenne catalogue</button>
+        <button class="hbtn" id="resetSim">Valeurs par défaut</button>
+      </div>
+
+      <div style="height:18px"></div>
+      <div class="gauge"><div class="gl"><span>Sortie estimée / jour</span><b id="gEgressVal"></b></div><div class="gtrack"><i id="gEgress"></i></div><div class="gs" id="gEgressSub"></div></div>
+      <div class="gauge"><div class="gl"><span>Requêtes API / minute (pic supposé)</span><b id="gQpmVal"></b></div><div class="gtrack"><i id="gQpm"></i></div><div class="gs" id="gQpmSub"></div></div>
+      <div class="gauge"><div class="gl"><span>Stockage catalogue connu / 15 Go</span><b id="gStoreVal"></b></div><div class="gtrack"><i id="gStore"></i></div><div class="gs" id="gStoreSub"></div></div>
+      <div class="verdict" id="verdict" aria-live="polite"></div>
+    </section>
+
+    <section class="card">
+      <h2>Par film — marge avant plafond</h2>
+      <table>
+        <thead><tr><th>Film</th><th>Taille</th><th>Lectures complètes / jour</th><th>Marge vs simulateur</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div class="empty" id="tEmpty" hidden>Catalogue vide ou tailles inconnues. Renseigne la clé API dans le Diagnostic puis recharge cette page.</div>
+    </section>
+
+    <section class="card">
+      <h2>Sonde live du flux</h2>
+      <div class="proberow">
+        <select id="probeSel" aria-label="Choisir un film"></select>
+        <button class="hbtn add" id="probeBtn">Sonder le flux</button>
+      </div>
+      <div class="out" id="probeOut"><span class="sys">La sonde envoie une requête Range (bytes=0-1023) et rapporte le statut, les en-têtes et la latence. Un 403 de quota y est décodé immédiatement.</span></div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <span class="tip">Reset du plafond de sortie : <code>~24 h</code> glissantes</span>
+  <span class="tip">Erreur quota lecture : <code>403 downloadQuotaExceeded</code></span>
+  <span class="tip">Erreur débit requêtes : <code>403 userRateLimitExceeded</code> → retry avec backoff</span>
+  <span class="tip">Démarrage instantané : <code>ffmpeg -i in.mp4 -c copy -movflags +faststart out.mp4</code></span>
+</footer>
+
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(_){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}};
+function readKey(){try{const v=localStorage.getItem("rc_key");if(!v)return"";try{const p=JSON.parse(v);return typeof p==="string"?p:v}catch(_){return v}}catch(_){return""}}
+const GO=1024*1024*1024;
+const fmtGo=n=>(n>=100?n.toFixed(0):n.toFixed(1))+" Go";
+const fmtInt=n=>Math.round(n).toLocaleString("fr-FR");
+const hid=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)};
+const QPM_CAP=12000, STORE_CAP=15;
+const DEF={views:20,size:1.6,seeks:8,cap:750,win:60};
+let Q=Object.assign({},DEF,store.get("rc_quota_sim",{}));
+let catalog=[], meta=store.get("rc_meta",{}), key=readKey();
+
+function driveFilms(){return catalog.filter(f=>String(f.src||"").startsWith("drive/"))}
+function sizeOf(f){const m=meta[f.id];return m&&m.size?m.size:0}
+function titleOf(f){const m=meta[f.id];return (m&&m.name)||f.title||"Film"}
+
+function bindSlider(id,out,keyName,fmt){
+  const el=$(id);el.value=Q[keyName];
+  const paint=()=>{$(out).textContent=fmt(Q[keyName])};
+  el.addEventListener("input",()=>{Q[keyName]=Number(el.value);store.set("rc_quota_sim",Q);paint();render()});
+  paint();
+}
+bindSlider("sViews","oViews","views",v=>fmtInt(v)+" / jour");
+bindSlider("sSize","oSize","size",v=>v.toFixed(1)+" Go");
+bindSlider("sSeeks","oSeeks","seeks",v=>fmtInt(v));
+bindSlider("sCap","oCap","cap",v=>fmtInt(v)+" Go");
+bindSlider("sWin","oWin","win",v=>fmtInt(v)+" min");
+
+function setGauge(bar,val,sub,pct,label,capLabel){
+  const el=$(bar);
+  el.style.width=Math.max(0,Math.min(pct,100))+"%";
+  el.className=pct>85?"bad":pct>50?"warn":"";
+  $(val).textContent=label;
+  $(sub).textContent=capLabel;
+}
+function render(){
+  const egress=Q.views*Q.size;
+  const pctE=egress/Q.cap*100;
+  const qpv=2+Q.seeks;
+  const qpd=Q.views*qpv;
+  const qpm=qpd/Q.win;
+  const pctQ=qpm/QPM_CAP*100;
+  const known=driveFilms().filter(f=>sizeOf(f)>0);
+  const storeGo=known.reduce((a,f)=>a+sizeOf(f),0)/GO;
+  const pctS=storeGo/STORE_CAP*100;
+  const perFile=Math.max(0,Math.floor(Q.cap/Q.size));
+
+  $("mViews").textContent=fmtInt(perFile);
+  $("mSub").textContent="Pour un film de "+Q.size.toFixed(1)+" Go, avec un plafond de référence de "+fmtInt(Q.cap)+" Go de sortie par jour et par fichier.";
+
+  setGauge("gEgress","gEgressVal","gEgressSub",pctE,fmtGo(egress)+" / jour",pctE.toFixed(1)+" % du plafond de "+fmtInt(Q.cap)+" Go");
+  setGauge("gQpm","gQpmVal","gQpmSub",pctQ,fmtInt(qpm)+" req/min",fmtInt(qpd)+" req/jour · plafond projet ≈ "+fmtInt(QPM_CAP)+" req/min");
+  setGauge("gStore","gStoreVal","gStoreSub",pctS,fmtGo(storeGo),known.length+" film(s) connu(s) sur "+driveFilms().length+" · quota compte 15 Go");
+
+  const v=$("verdict");
+  if(pctE>85||pctQ>85){v.className="verdict bad";v.textContent="Risque de blocage : au-delà de ~85 % du plafond de sortie ou du quota de requêtes, attends des 403. Réduis le nombre de lectures ou étales-les sur la journée."}
+  else if(pctE>50||pctQ>50){v.className="verdict warn";v.textContent="Marge confortable mais surveillée : tu consommes plus de la moitié du plafond de référence. En usage perso réel, tu restes très loin de ce scénario."}
+  else{v.className="verdict ok";v.textContent="Large marge : consommation estimée très inférieure aux plafonds. Un usage personnel (quelques personnes, quelques films par jour) ne déclenchera pas de quota."}
+
+  const tb=$("tbody");
+  if(!known.length){tb.innerHTML="";$("tEmpty").hidden=false}
+  else{
+    $("tEmpty").hidden=true;
+    tb.innerHTML=known.map(f=>{
+      const go=sizeOf(f)/GO;
+      const full=Math.floor(Q.cap/go);
+      const margin=full/Math.max(Q.views,1);
+      const cls=margin<1?"bad":margin<3?"warn":"ok";
+      const col=cls==="bad"?"var(--red)":cls==="warn"?"var(--amber)":"var(--green)";
+      return "<tr><td class='t'>"+esc(titleOf(f))+"</td><td class='n'>"+fmtGo(go)+"</td><td class='v'>"+fmtInt(full)+"</td><td class='n' style='color:"+col+"'>×"+margin.toFixed(1)+"</td></tr>";
+    }).join("");
+  }
+}
+$("autoSize").onclick=()=>{
+  const known=driveFilms().filter(f=>sizeOf(f)>0);
+  if(!known.length){flash("Aucune taille connue : renseigne la clé dans le Diagnostic.");return}
+  Q.size=Math.round(known.reduce((a,f)=>a+sizeOf(f),0)/known.length/GO*10)/10;
+  $("sSize").value=Q.size;$("oSize").textContent=Q.size.toFixed(1)+" Go";
+  store.set("rc_quota_sim",Q);render();
+};
+$("resetSim").onclick=()=>{Q=Object.assign({},DEF);store.set("rc_quota_sim",Q);
+  $("sViews").value=Q.views;$("sSize").value=Q.size;$("sSeeks").value=Q.seeks;$("sCap").value=Q.cap;$("sWin").value=Q.win;
+  $("oViews").textContent=fmtInt(Q.views)+" / jour";$("oSize").textContent=Q.size.toFixed(1)+" Go";$("oSeeks").textContent=fmtInt(Q.seeks);$("oCap").textContent=fmtInt(Q.cap)+" Go";$("oWin").textContent=fmtInt(Q.win)+" min";
+  render();
+};
+function flash(msg){const o=$("probeOut");o.innerHTML="<span class='warn'>"+esc(msg)+"</span>"}
+
+function classify(raw){
+  const s=(raw||"").toLowerCase();
+  if(!s.trim())return null;
+  if(s.includes("downloadquotaexceeded")||s.includes("too many users have viewed")||s.includes("too many users have downloaded"))
+    return{cls:"bad",t:"Plafond de sortie par fichier atteint",d:"Quota de téléchargement/lecture de CE fichier pour ~24 h. Réinitialisation glissante sous 24 h. Répartir les lectures sur plusieurs fichiers ou attendre."};
+  if(s.includes("userratelimitexceeded")||s.includes("ratelimitexceeded"))
+    return{cls:"warn",t:"Quota de requêtes par minute / utilisateur",d:"Trop de requêtes rapprochées (seeks, sondes). Réessayer avec backoff exponentiel ; le quota se réinitialise en continu."};
+  if(s.includes("dailylimitexceeded")||s.includes("quotaexceeded"))
+    return{cls:"bad",t:"Quota projet (jour / minute)",d:"Quota global du projet Cloud atteint. Vérifier Cloud Console → API & Services → Quotas, ou attendre le reset quotidien."};
+  if(s.includes("storagequotaexceeded"))
+    return{cls:"bad",t:"Stockage du compte plein",d:"Les 15 Go (ou l'offre payante) sont saturés. Concerne l'upload, pas la lecture. Libérer de l'espace ou passer à Google One."};
+  if(s.includes("has not been used")||s.includes("accessnotconfigured")||s.includes("disabled"))
+    return{cls:"warn",t:"Google Drive API non activée",d:"Activer « Google Drive API » dans le projet Cloud, puis réessayer."};
+  if(s.includes("api key not valid")||s.includes("keyinvalid"))
+    return{cls:"bad",t:"Clé API invalide",d:"Vérifier la clé dans Google Cloud → Identifiants, et sa restriction d'API (Drive uniquement)."};
+  if(s.includes("referer")||s.includes("referrer"))
+    return{cls:"warn",t:"Restriction de référent",d:"La clé refuse cette origine. Ajouter https://mikefri-studio.github.io/* aux restrictions de la clé."};
+  if(s.includes("403")||s.includes("forbidden"))
+    return{cls:"warn",t:"Accès refusé (403)",d:"Le plus souvent : fichier non partagé « Tous les utilisateurs disposant du lien », ou clé restreinte. Vérifier le partage puis la restriction."};
+  if(s.includes("404")||s.includes("notfound"))
+    return{cls:"bad",t:"Fichier introuvable (404)",d:"ID erroné, fichier supprimé, ou mauvais compte propriétaire."};
+  return{cls:"ok",t:"Aucun quota identifié",d:"Ce message ne correspond pas à un quota connu. Utilise la sonde live pour obtenir le statut et le message exact de Google."};
+}
+$("errIn").addEventListener("input",e=>{
+  const r=classify(e.target.value),o=$("errOut");
+  if(!r){o.className="decode";o.innerHTML="";return}
+  o.className="decode show "+r.cls;
+  o.innerHTML="<b>"+esc(r.t)+"</b>"+esc(r.d);
+});
+
+function plog(cls,msg){const o=$("probeOut");const d=document.createElement("div");d.className=cls;d.textContent=msg;o.appendChild(d);o.scrollTop=o.scrollHeight}
+$("probeBtn").onclick=async()=>{
+  const f=driveFilms().find(x=>x.id===$("probeSel").value);
+  if(!f){flash("Choisis un film Drive dans la liste.");return}
+  if(!key){flash("Clé API absente : renseigne-la dans drive-test.html puis recharge.");return}
+  $("probeOut").innerHTML="";
+  const id=String(f.src).slice(6);
+  const url="https://www.googleapis.com/drive/v3/files/"+id+"?alt=media&supportsAllDrives=true&key="+encodeURIComponent(key);
+  plog("sys","Sonde Range bytes=0-1023 → "+titleOf(f));
+  const t0=performance.now();
+  try{
+    const r=await fetch(url,{headers:{Range:"bytes=0-1023"}});
+    const ms=Math.round(performance.now()-t0);
+    if(!r.ok){
+      let detail="";try{const j=await r.json();detail=(j.error&&j.error.message)||""}catch(_){}
+      plog("bad","HTTP "+r.status+" · "+ms+" ms · "+detail);
+      const c=classify(r.status+" "+detail);
+      if(c)plog(c.cls==="bad"?"bad":"warn",c.t+" — "+c.d);
+      return;
+    }
+    const buf=await r.arrayBuffer();
+    plog("ok","HTTP "+r.status+" · "+ms+" ms · "+buf.byteLength+" octets lus (CORS valide)");
+    plog("sys","Content-Type: "+(r.headers.get("content-type")||"?"));
+    plog("sys","Accept-Ranges: "+(r.headers.get("accept-ranges")||"absent")+" · Content-Range: "+(r.headers.get("content-range")||"absent"));
+    plog(r.status===206?"ok":"warn",r.status===206?"206 : seek supporté, aucun quota atteint.":"200 : Range non honoré sur cette requête.");
+  }catch(err){
+    plog("bad","Réseau/CORS : "+err.message);
+  }
+};
+
+$("copySum").onclick=async()=>{
+  const egress=Q.views*Q.size,qpm=(Q.views*(2+Q.seeks))/Q.win;
+  const txt="Rainbow Cinema — bilan quotas\nLectures/jour: "+Q.views+" · taille moy: "+Q.size.toFixed(1)+" Go · seeks/lecture: "+Q.seeks+"\nSortie estimée: "+fmtGo(egress)+"/jour (plafond réf "+fmtInt(Q.cap)+" Go)\nRequêtes pic: "+fmtInt(qpm)+"/min (plafond ≈ "+fmtInt(QPM_CAP)+")\nLectures complètes/jour/fichier: "+fmtInt(Math.floor(Q.cap/Q.size));
+  try{await navigator.clipboard.writeText(txt)}catch(_){const a=document.createElement("textarea");a.value=txt;document.body.appendChild(a);a.select();document.execCommand("copy");a.remove()}
+  $("copySum").textContent="Copié ✓";setTimeout(()=>$("copySum").textContent="Copier le bilan",1500);
+};
+
+async function loadSizes(){
+  if(!key)return;
+  for(const f of driveFilms()){
+    if(sizeOf(f)>0)continue;
+    try{
+      const id=String(f.src).slice(6);
+      const r=await fetch("https://www.googleapis.com/drive/v3/files/"+id+"?fields=name,size,videoMediaMetadata&supportsAllDrives=true&key="+encodeURIComponent(key));
+      if(!r.ok)continue;
+      const j=await r.json(),vm=j.videoMediaMetadata||{};
+      meta[f.id]={name:j.name,size:Number(j.size)||0,dur:vm.durationMillis?vm.durationMillis/1000:0,w:vm.width||0,h:vm.height||0};
+      store.set("rc_meta",meta);
+      render();fillProbe();
+    }catch(_){}
+  }
+}
+function fillProbe(){
+  const sel=$("probeSel");const cur=sel.value;
+  const films=driveFilms();
+  sel.innerHTML=films.map(f=>"<option value='"+f.id+"'>"+esc(titleOf(f))+"</option>").join("");
+  if(cur&&films.some(f=>f.id===cur))sel.value=cur;
+  $("probeBtn").disabled=!films.length||!key;
+}
+function fillTableInit(){render();fillProbe()}
+
+const top=$("top");
+function measure(){document.documentElement.style.setProperty("--head",top.offsetHeight+"px")}
+if("ResizeObserver" in window)new ResizeObserver(measure).observe(top);
+window.addEventListener("resize",measure);measure();
+
+fetch("videos.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{
+  catalog=(Array.isArray(j)?j:(j.videos||[])).map(f=>({...f,id:hid(f.src)}));
+  fillTableInit();loadSizes();
+}).catch(()=>{catalog=[];fillTableInit();flash("videos.json introuvable : le simulateur reste utilisable, le tableau par film sera vide.")});
+render();
+})();
+</script>
+</body>
+</html>
