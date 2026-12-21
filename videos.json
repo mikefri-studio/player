@@ -1,20 +1,20 @@
 [
   {
-    "title": "Nosferatu",
-    "year": 1922,
-    "duration": "1 h 34",
-    "src": "drive/1ABCdefGHIjklMNOpqrSTUvwxYZ123456"
+    "title": "Film personnel",
+    "src": "drive/1tzm86mdijbYc6sQi2pMRQnp5imM5LoI_"
   },
   {
-    "title": "La Nuit des morts-vivants",
-    "year": 1968,
-    "duration": "1 h 36",
-    "src": "drive/2BCDefGHIjklMNOpqrSTUvwxYZ1234567"
+    "title": "Big Buck Bunny",
+    "year": 2008,
+    "duration": "9:56",
+    "seconds": 596,
+    "src": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
   },
   {
-    "title": "Le Mécano de la Générale",
-    "year": 1926,
-    "duration": "1 h 15",
-    "src": "drive/3CDEfGHIjklMNOpqrSTUvwxYZ12345678"
+    "title": "Elephants Dream",
+    "year": 2006,
+    "duration": "10:53",
+    "seconds": 653,
+    "src": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4"
   }
 ]
