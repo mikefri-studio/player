@@ -33,7 +33,7 @@ header::after{content:"";display:block;height:2px;background:var(--spectrum);bac
 .bar{max-width:1440px;margin:0 auto;min-height:64px;padding:10px 22px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .brand{font-weight:700;font-size:17px;letter-spacing:.14em;white-space:nowrap}
 .brand b:nth-child(1){color:var(--red)}.brand b:nth-child(2){color:var(--orange)}.brand b:nth-child(3){color:var(--amber)}.brand b:nth-child(4){color:var(--green)}.brand b:nth-child(5){color:var(--cyan)}.brand b:nth-child(6){color:var(--blue)}.brand b:nth-child(7){color:var(--violet)}
-.search{flex:1;min-width:170px;max-width:380px;position:relative}
+.search{flex:1;min-width:170px;max-width:360px;position:relative}
 .search input{width:100%;background:var(--raised);border:1px solid var(--line);border-radius:99px;color:var(--ink);font-family:var(--ui);font-size:13px;padding:9px 14px 9px 34px;transition:.2s}
 .search input:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(43,217,254,.14)}
 .search::before{content:"⌕";position:absolute;left:12px;top:50%;transform:translateY(-52%);color:var(--faint);font-size:16px}
@@ -46,6 +46,8 @@ select:focus{outline:none;border-color:var(--cyan)}
 .hbtn.add:hover{filter:brightness(1.15);color:#07080D}
 .hbtn.danger:hover{color:var(--red);border-color:var(--red)}
 .hbtn.icon{padding:8px 11px}
+.hbtn .badge{display:inline-block;min-width:17px;height:17px;line-height:17px;text-align:center;border-radius:99px;background:var(--red);color:#fff;font-family:var(--mono);font-size:10px;margin-left:6px;padding:0 4px}
+.hbtn .badge.zero{background:var(--raised);color:var(--faint);border:1px solid var(--line)}
 .count{font-family:var(--mono);font-size:11px;color:var(--faint);white-space:nowrap}
 .spacer{flex:1}
 .keypop{position:absolute;top:calc(var(--head) + 8px);right:22px;z-index:70;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;width:min(360px,calc(100vw - 32px));box-shadow:0 20px 60px rgba(0,0,0,.6);display:none}
@@ -137,6 +139,29 @@ main{position:relative;z-index:2;max-width:1440px;margin:0 auto;padding:calc(var
 .mbox input:focus{outline:none;border-color:var(--cyan)}
 .mbox input.err{border-color:var(--red);animation:shake .3s}
 @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.why{position:fixed;top:0;right:0;bottom:0;z-index:130;width:min(460px,100vw);background:var(--surface);border-left:1px solid var(--line);transform:translateX(102%);transition:transform .35s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
+.why.show{transform:none;box-shadow:-30px 0 80px rgba(0,0,0,.6)}
+.why .whead{padding:20px 22px 16px;border-bottom:1px solid var(--line);position:relative;flex:none}
+.why .whead::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--spectrum)}
+.why .whead h2{font-family:var(--display);font-weight:900;font-size:22px;margin-bottom:4px;padding-right:40px}
+.why .whead p{font-size:12px;color:var(--muted);line-height:1.5}
+.why .wnow{margin:16px 22px 0;background:var(--raised);border:1px solid var(--line);border-radius:13px;padding:14px 16px;flex:none}
+.why .wnow .k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan)}
+.why .wnow .v{font-size:14px;font-weight:600;margin:5px 0 6px;line-height:1.35}
+.why .wnow .d{font-size:12px;color:var(--muted);line-height:1.6}
+.why .wacts{display:flex;gap:8px;flex-wrap:wrap;padding:14px 22px;flex:none}
+.why .wlist{flex:1;overflow-y:auto;padding:0 22px 22px;display:flex;flex-direction:column;gap:9px}
+.wev{background:var(--raised);border:1px solid var(--line);border-left-width:3px;border-radius:11px;padding:11px 13px;animation:rise .3s both}
+.wev.ok{border-left-color:var(--green)}
+.wev.warn{border-left-color:var(--amber)}
+.wev.bad{border-left-color:var(--red)}
+.wev.info{border-left-color:var(--blue)}
+.wev .wt{display:flex;align-items:baseline;gap:8px;margin-bottom:4px}
+.wev .wt b{font-size:12.5px;flex:1;line-height:1.35}
+.wev .wt span{font-family:var(--mono);font-size:10px;color:var(--faint);white-space:nowrap}
+.wev p{font-size:11.5px;color:var(--muted);line-height:1.6}
+.wev .fix{margin-top:6px;font-size:11.5px;color:var(--cyan);line-height:1.55}
+.wempty{color:var(--faint);font-size:12px;text-align:center;padding:30px 10px;line-height:1.6}
 .player{position:fixed;inset:0;z-index:100;background:#000;display:none;flex-direction:column}
 .player.show{display:flex}
 .player video{flex:1;width:100%;min-height:0;background:#000;object-fit:contain}
@@ -144,6 +169,9 @@ main{position:relative;z-index:2;max-width:1440px;margin:0 auto;padding:calc(var
 .player.frame video{display:none}
 .player.frame iframe{display:block}
 .player.frame .pctl,.player.frame .presume,.player.frame .pnext{display:none!important}
+.pbanner{position:absolute;top:70px;left:50%;transform:translateX(-50%);z-index:4;display:none;align-items:center;gap:12px;background:rgba(13,16,23,.94);border:1px solid rgba(255,197,61,.45);border-radius:14px;padding:11px 12px 11px 16px;font-size:12.5px;color:var(--amber);max-width:calc(100vw - 32px);backdrop-filter:blur(8px);line-height:1.5}
+.pbanner.show{display:flex;animation:rise .3s both}
+.pbanner .hbtn{flex:none}
 .ptop{position:absolute;top:0;left:0;right:0;padding:18px 22px;display:flex;align-items:center;gap:12px;background:linear-gradient(180deg,rgba(0,0,0,.8),transparent);transition:opacity .3s;z-index:3}
 .ptop h2{font-family:var(--display);font-weight:600;font-size:clamp(15px,2.4vw,22px);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pindex,.psrctag{font-family:var(--mono);font-size:11px;border-radius:99px;padding:5px 11px;white-space:nowrap;flex:none;background:rgba(13,16,23,.7)}
@@ -152,6 +180,7 @@ main{position:relative;z-index:2;max-width:1440px;margin:0 auto;padding:calc(var
 .pnav{display:flex;gap:8px}
 .pib{background:rgba(13,16,23,.7);border:1px solid var(--line);color:var(--ink);width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:15px;transition:.2s;flex:none}
 .pib:hover{border-color:var(--cyan);color:var(--cyan)}
+.pib.alert{border-color:var(--amber);color:var(--amber)}
 .pctl{position:absolute;bottom:0;left:0;right:0;padding:14px 22px 18px;background:linear-gradient(0deg,rgba(0,0,0,.85),transparent);transition:opacity .3s;z-index:3}
 .seek{width:100%;height:6px;border-radius:99px;-webkit-appearance:none;appearance:none;background:var(--raised);cursor:pointer;outline:none}
 .seek::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:var(--spectrum);box-shadow:0 0 12px rgba(43,217,254,.7);cursor:grab}
@@ -191,15 +220,18 @@ main{position:relative;z-index:2;max-width:1440px;margin:0 auto;padding:calc(var
 .pspin.show{display:grid}
 .pspin i{width:52px;height:52px;border-radius:50%;border:3px solid rgba(43,217,254,.2);border-top-color:var(--cyan);animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.perr{position:absolute;inset:0;z-index:5;display:none;place-items:center;background:rgba(4,6,10,.9);text-align:center;padding:24px}
+.perr{position:absolute;inset:0;z-index:5;display:none;place-items:center;background:rgba(4,6,10,.92);text-align:center;padding:24px}
 .perr.show{display:grid}
 .perr .g{font-size:40px;color:var(--red)}
-.perr p{color:var(--muted);font-size:14px;margin:12px 0 18px;max-width:470px;line-height:1.6}
+.perr h3{font-family:var(--display);font-weight:900;font-size:22px;margin:10px 0 6px}
+.perr p{color:var(--muted);font-size:13.5px;margin:0 auto 8px;max-width:480px;line-height:1.65}
+.perr .cause{color:var(--amber);font-size:12.5px;max-width:480px;margin:0 auto 18px;line-height:1.6}
 .perr .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-.toasts{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:120;display:flex;flex-direction:column;gap:8px;align-items:center;width:max-content;max-width:calc(100vw - 32px)}
+.toasts{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:140;display:flex;flex-direction:column;gap:8px;align-items:center;width:max-content;max-width:calc(100vw - 32px)}
 .toast{background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:10px 12px 10px 18px;font-size:13px;display:flex;gap:14px;align-items:center;box-shadow:0 12px 40px rgba(0,0,0,.6);animation:rise .3s both;max-width:100%}
 .toast span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .toast button{border:none;background:var(--spectrum);color:#07080D;font-weight:700;font-size:12px;border-radius:99px;padding:6px 14px;cursor:pointer;font-family:var(--ui);flex:none}
+#probeHost{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
 @media(max-width:900px){.hero{grid-template-columns:1fr}.hero .poster{margin:0 20px 20px;order:2}.hero .info{padding:24px 20px 14px}}
 @media(max-width:760px){
   .bar{padding:10px 14px}.search{order:5;max-width:none;flex-basis:100%}
@@ -211,6 +243,7 @@ main{position:relative;z-index:2;max-width:1440px;margin:0 auto;padding:calc(var
   .keypop{right:14px}.pswitch{font-size:10px}
   .pindex,.psrctag{font-size:10px;padding:4px 9px}
   .pick{opacity:1}
+  .pbanner{top:64px;font-size:11.5px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -230,9 +263,9 @@ main{position:relative;z-index:2;max-width:1440px;margin:0 auto;padding:calc(var
     <button class="hbtn" id="favOnly" title="N'afficher que les favoris">★ Favoris</button>
     <span class="count" id="count"></span>
     <div class="spacer"></div>
+    <button class="hbtn" id="whyBtn" title="Expliquer ce qui se passe">Pourquoi ?<span class="badge zero" id="whyBadge">0</span></button>
     <button class="hbtn" id="keyBtn">Clé API</button>
     <a class="hbtn" href="drive-quota.html">Quotas</a>
-    <a class="hbtn" href="drive-test.html">Diagnostic</a>
     <button class="hbtn add" id="addBtn">+ Ajouter</button>
   </div>
   <div class="keypop" id="keyPop">
@@ -283,6 +316,26 @@ main{position:relative;z-index:2;max-width:1440px;margin:0 auto;padding:calc(var
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-label="Détails du film"></aside>
 
+<aside class="why" id="why" aria-label="Explications">
+  <div class="whead">
+    <button class="dclose" id="whyClose">✕</button>
+    <h2>Pourquoi ?</h2>
+    <p>Chaque tentative de lecture, chaque bascule et chaque erreur, expliquées en clair avec le correctif.</p>
+  </div>
+  <div class="wnow">
+    <div class="k">État actuel</div>
+    <div class="v" id="whyNow">Aucune lecture en cours</div>
+    <div class="d" id="whyNowD">Ouvre un film : le journal se remplit en direct.</div>
+  </div>
+  <div class="wacts">
+    <button class="hbtn add" id="whyProbe">Tester les sources</button>
+    <button class="hbtn" id="whyCopy">Copier le rapport</button>
+    <a class="hbtn" href="drive-test.html">Diagnostic complet</a>
+    <button class="hbtn danger" id="whyClear">Vider</button>
+  </div>
+  <div class="wlist" id="whyList"></div>
+</aside>
+
 <div class="modal" id="addModal">
   <div class="mbox">
     <button class="dclose" id="addClose">✕</button>
@@ -313,9 +366,14 @@ main{position:relative;z-index:2;max-width:1440px;margin:0 auto;padding:calc(var
     <span class="psrctag" id="pSrcTag">—</span>
     <span class="pindex" id="pIndex"></span>
     <div class="pnav">
+      <button class="pib" id="pWhy" title="Pourquoi ?">?</button>
       <button class="pib" id="pPrev" title="Film précédent (P)">⏮</button>
       <button class="pib" id="pNext" title="Film suivant (N)">⏭</button>
     </div>
+  </div>
+  <div class="pbanner" id="pbanner">
+    <span id="pbannerTxt"></span>
+    <button class="hbtn" id="pbannerBack">Revenir au lecteur Rainbow</button>
   </div>
   <div class="presume" id="presume">
     <span id="presumeTxt"></span>
@@ -335,12 +393,14 @@ main{position:relative;z-index:2;max-width:1440px;margin:0 auto;padding:calc(var
   <div class="perr" id="perr">
     <div>
       <div class="g">⚠</div>
+      <h3 id="perrTitle">Lecture impossible</h3>
       <p id="perrMsg"></p>
+      <p class="cause" id="perrCause"></p>
       <div class="row">
         <button class="hbtn add" id="pRetry">Réessayer</button>
+        <button class="hbtn" id="pWhy2">Pourquoi ?</button>
         <button class="hbtn" id="pFrame">Lecteur Drive intégré</button>
-        <a class="hbtn" href="drive-test.html">Diagnostic complet</a>
-        <a class="hbtn" href="drive-quota.html">Vérifier les quotas</a>
+        <a class="hbtn" href="drive-quota.html">Quotas</a>
       </div>
     </div>
   </div>
@@ -374,6 +434,7 @@ main{position:relative;z-index:2;max-width:1440px;margin:0 auto;padding:calc(var
 </div>
 
 <div class="toasts" id="toasts"></div>
+<div id="probeHost" aria-hidden="true"></div>
 
 <script>
 (function(){
@@ -394,23 +455,64 @@ const apiUrl=id=>"https://www.googleapis.com/drive/v3/files/"+id+"?alt=media&sup
 const ucUrl=id=>"https://drive.usercontent.google.com/download?id="+id+"&export=download&confirm=t";
 const frameUrl=id=>"https://drive.google.com/file/d/"+id+"/preview";
 
-const S={base:[],added:store.get("rc_added",[]),removed:new Set(store.get("rc_removed",[])),favs:new Set(store.get("rc_favs",[])),order:store.get("rc_order",[]),pos:store.get("rc_pos",{}),meta:store.get("rc_meta",{}),views:store.get("rc_views",[]),viewId:"",key:readRaw("rc_key",""),playMode:readRaw("rc_playmode","auto"),q:"",sort:"added",favOnly:false,sel:new Set(),current:null,visible:[],drawerId:null,cands:[],ci:0,chain:store.get("rc_chain",true),listLoop:store.get("rc_listloop",true),loop:store.get("rc_loop",false)};
+const S={base:[],added:store.get("rc_added",[]),removed:new Set(store.get("rc_removed",[])),favs:new Set(store.get("rc_favs",[])),order:store.get("rc_order",[]),pos:store.get("rc_pos",{}),meta:store.get("rc_meta",{}),views:store.get("rc_views",[]),viewId:"",key:readRaw("rc_key",""),playMode:readRaw("rc_playmode","auto"),q:"",sort:"added",favOnly:false,sel:new Set(),current:null,visible:[],drawerId:null,cands:[],ci:0,chain:store.get("rc_chain",true),listLoop:store.get("rc_listloop",true),loop:store.get("rc_loop",false),journal:store.get("rc_journal",[]),issues:0};
 
+/* ---------- journal « Pourquoi ? » ---------- */
+function why(kind,title,detail,fix){
+  S.journal.unshift({t:Date.now(),kind,title,detail:detail||"",fix:fix||""});
+  if(S.journal.length>80)S.journal.length=80;
+  store.set("rc_journal",S.journal);
+  if(kind==="bad"||kind==="warn"){S.issues++;updateWhyBadge()}
+  renderWhy();
+}
+function updateWhyBadge(){
+  const b=$("whyBadge");b.textContent=S.issues;
+  b.classList.toggle("zero",S.issues===0);
+  $("pWhy").classList.toggle("alert",S.issues>0);
+}
+function renderWhy(){
+  const l=$("whyList");
+  if(!S.journal.length){l.innerHTML="<div class='wempty'>Journal vide. Lance un film ou teste les sources : chaque événement apparaîtra ici avec sa cause et son correctif.</div>";return}
+  l.innerHTML=S.journal.map(e=>`<div class="wev ${e.kind}">
+    <div class="wt"><b>${esc(e.title)}</b><span>${new Date(e.t).toLocaleTimeString("fr-FR")}</span></div>
+    ${e.detail?`<p>${esc(e.detail)}</p>`:""}
+    ${e.fix?`<div class="fix">→ ${esc(e.fix)}</div>`:""}
+  </div>`).join("");
+}
+function setNow(v,d){$("whyNow").textContent=v;$("whyNowD").textContent=d}
+function openWhy(){$("why").classList.add("show");renderWhy()}
+function closeWhy(){$("why").classList.remove("show")}
+$("whyBtn").onclick=()=>{$("why").classList.contains("show")?closeWhy():openWhy()};
+$("pWhy").onclick=openWhy;$("pWhy2").onclick=openWhy;
+$("whyClose").onclick=closeWhy;
+$("whyClear").onclick=()=>{S.journal=[];S.issues=0;store.set("rc_journal",S.journal);updateWhyBadge();renderWhy()};
+$("whyCopy").onclick=async()=>{
+  const txt="Rainbow Cinema — rapport\n"+S.journal.map(e=>["["+new Date(e.t).toLocaleString("fr-FR")+"]",e.kind.toUpperCase(),e.title,e.detail,e.fix?"→ "+e.fix:""].filter(Boolean).join(" ")).join("\n");
+  try{await navigator.clipboard.writeText(txt)}catch(_){const a=document.createElement("textarea");a.value=txt;document.body.appendChild(a);a.select();document.execCommand("copy");a.remove()}
+  toast("Rapport copié.");
+};
+
+/* ---------- sources ---------- */
 function candidates(f){
   if(!isDrive(f.src))return[{kind:"video",url:f.src,label:"Fichier"}];
   const id=driveId(f.src);
   const d={kind:"video",url:apiUrl(id),label:"API directe"};
   const w={kind:"video",url:f.src,label:"Service worker"};
   const u={kind:"video",url:ucUrl(id),label:"Usercontent"};
-  const i={kind:"iframe",url:frameUrl(id),label:"Lecteur Drive"};
   switch(S.playMode){
-    case"direct":return S.key?[d,i]:[w,i];
-    case"sw":return[w,d,i].filter(x=>x.kind!=="video"||x!==d||S.key);
-    case"usercontent":return[u,w,i];
-    case"iframe":return[i];
-    default:return S.key?[d,w,u,i]:[w,u,i];
+    case"direct":return S.key?[d,w]:[w];
+    case"sw":return S.key?[w,d]:[w];
+    case"usercontent":return[u,w];
+    case"iframe":return[{kind:"iframe",url:frameUrl(id),label:"Lecteur Drive"}];
+    default:return S.key?[d,w,u]:[w,u];
   }
 }
+const MEDIA_CAUSE={
+  1:["Lecture interrompue","La lecture a été annulée en cours de route (changement de source ou fermeture)."],
+  2:["Coupure réseau","Le flux s'est arrêté pendant le téléchargement : réseau instable, ou quota Google atteint en cours de lecture."],
+  3:["Codec non supporté","Le navigateur n'arrive pas à décoder la piste vidéo ou audio. Un MKV, du HEVC/H.265 ou un profil exotique provoque exactement ça."],
+  4:["Source refusée","Le navigateur n'a pas pu ouvrir la source : réponse HTML au lieu de vidéo, accès refusé, ou quota de sortie du fichier dépassé."]
+};
 function library(){const m=new Map();S.base.forEach(f=>m.set(f.id,f));S.added.forEach(f=>m.set(f.id,f));S.removed.forEach(id=>m.delete(id));return[...m.values()]}
 function titleOf(f){return(S.meta[f.id]&&S.meta[f.id].name)||f.title||"Film"}
 function durOf(f){const m=S.meta[f.id];return m&&m.dur?m.dur:(f.seconds||0)}
@@ -497,13 +599,19 @@ async function enrich(){
     if(!isDrive(f.src)||S.meta[f.id])continue;
     try{
       const r=await fetch(`https://www.googleapis.com/drive/v3/files/${driveId(f.src)}?fields=name,size,videoMediaMetadata&supportsAllDrives=true&key=${encodeURIComponent(S.key)}`);
-      if(!r.ok)continue;
+      if(!r.ok){
+        let d="";try{const j=await r.json();d=(j.error&&j.error.message)||""}catch(_){}
+        why("warn","Métadonnées refusées — "+titleOf(f),"HTTP "+r.status+(d?" · "+d:""),"Vérifie le partage « Tous les utilisateurs disposant du lien » et la clé API.");
+        continue;
+      }
       const j=await r.json(),vm=j.videoMediaMetadata||{};
       S.meta[f.id]={name:j.name,size:Number(j.size)||0,dur:vm.durationMillis?vm.durationMillis/1000:0,w:vm.width||0,h:vm.height||0};
       store.set("rc_meta",S.meta);updateCard(f.id);renderHero();
       if(S.drawerId===f.id)openDrawer(f);
       if(S.current&&S.current.id===f.id)$("pTitle").textContent=titleOf(f);
-    }catch(_){}
+    }catch(e){
+      why("warn","Métadonnées injoignables — "+titleOf(f),e.message,"Blocage réseau ou CORS. La lecture native peut quand même fonctionner.");
+    }
   }
 }
 function toast(msg,label,fn){
@@ -613,7 +721,7 @@ $("viewSave").onclick=()=>{
 };
 $("viewName").addEventListener("keydown",e=>{if(e.key==="Enter")$("viewSave").click()});
 $("keyBtn").onclick=()=>{$("keyPop").classList.toggle("show");$("keyInput").value=S.key};
-$("keySave").onclick=()=>{S.key=$("keyInput").value.trim();writeRaw("rc_key",S.key);$("keyPop").classList.remove("show");$("keyBtn").textContent=S.key?"Clé ✓":"Clé API";toast("Clé enregistrée.");enrich()};
+$("keySave").onclick=()=>{S.key=$("keyInput").value.trim();writeRaw("rc_key",S.key);$("keyPop").classList.remove("show");$("keyBtn").textContent=S.key?"Clé ✓":"Clé API";why("info","Clé API enregistrée","La lecture directe et les métadonnées utilisent désormais cette clé.");enrich()};
 if(S.key)$("keyBtn").textContent="Clé ✓";
 function openAdd(){$("addModal").classList.add("show");$("addInput").value="";setTimeout(()=>$("addInput").focus(),50)}
 $("addBtn").onclick=openAdd;$("emptyAdd").onclick=openAdd;
@@ -631,12 +739,14 @@ $("addGo").onclick=()=>{
 };
 $("addInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("addGo").click()});
 
+/* ---------- player ---------- */
 const pv=$("pv"),pf=$("pf"),player=$("player");
-let scrub=false,idleT=null,lastSave=0,resumeT=0,chainTimer=null,chainLeft=0,chainTarget=null;
+let scrub=false,idleT=null,lastSave=0,resumeT=0,chainTimer=null,chainLeft=0,chainTarget=null,stallT=null;
 const CHAIN_DELAY=5;
 function markIndex(){const i=S.visible.findIndex(f=>f.id===S.current?.id);$("pIndex").textContent=i>=0?("Film "+(i+1)+" / "+S.visible.length):"—"}
 function cancelChain(){if(chainTimer){clearInterval(chainTimer);chainTimer=null}chainTarget=null;$("pnext").classList.remove("show")}
 function startChain(){
+  if(player.classList.contains("frame")){why("info","Enchaînement indisponible en lecteur Drive","Le lecteur intégré est une iframe cross-origin : la fin du film n'est pas détectable.","Reviens au lecteur Rainbow pour l'enchaînement automatique.");return}
   const i=S.visible.findIndex(f=>f.id===S.current?.id);
   let n=i>=0?S.visible[i+1]:null,wrapped=false;
   if(!n&&S.listLoop&&S.visible.length){n=S.visible[0];wrapped=true}
@@ -648,6 +758,7 @@ function startChain(){
   $("pnextTrack").style.display="";$("pnextBar").style.width="100%";
   $("pnextNow").textContent="Lire maintenant";$("pnextCancel").textContent="Annuler";
   $("pnext").classList.add("show");player.classList.remove("idle");
+  why("info",wrapped?"Retour au début de la liste":"Film terminé — enchaînement","Prochain : "+titleOf(n)+" dans "+CHAIN_DELAY+" s.");
   chainTimer=setInterval(()=>{
     chainLeft--;
     const c=$("pnextCount");if(c)c.textContent=Math.max(chainLeft,0);
@@ -664,6 +775,7 @@ function showEndCard(){
   $("pnextTrack").style.display="none";
   $("pnextNow").textContent="Recommencer la liste";$("pnextCancel").textContent="Rester ici";
   $("pnext").classList.add("show");player.classList.remove("idle");
+  why("info","Fin du catalogue","La boucle liste est désactivée : la lecture s'arrête au dernier film.","Active « Boucle liste » pour repartir du premier.");
 }
 $("pnextNow").onclick=()=>{const t=chainTarget;cancelChain();if(t)openPlayer(t)};
 $("pnextCancel").onclick=()=>{cancelChain();toast("Enchaînement annulé.")};
@@ -673,45 +785,59 @@ $("pListLoop").addEventListener("change",e=>{S.listLoop=e.target.checked;store.s
 $("pLoop").addEventListener("change",e=>{S.loop=e.target.checked;store.set("rc_loop",S.loop);pv.loop=S.loop;if(S.loop)cancelChain()});
 $("pSrc").addEventListener("change",e=>{
   S.playMode=e.target.value;writeRaw("rc_playmode",S.playMode);
+  why("info","Source choisie : "+e.target.selectedOptions[0].textContent.replace("Source : ",""),"Réglage mémorisé pour tous les films.");
   if(S.current){const t=pv.currentTime||undefined;openPlayer(S.current,t)}
-  toast("Source de lecture : "+e.target.selectedOptions[0].textContent.replace("Source : ",""));
 });
 function savePos(){if(pv.ended||player.classList.contains("frame"))return;if(S.current&&pv.duration&&pv.currentTime>5){S.pos[S.current.id]={t:pv.currentTime,d:pv.duration,at:Date.now()};store.set("rc_pos",S.pos)}}
 function clearPos(){if(S.current){delete S.pos[S.current.id];store.set("rc_pos",S.pos)}}
-function wake(){player.classList.remove("idle");clearTimeout(idleT);idleT=setTimeout(()=>{if(!pv.paused&&!player.classList.contains("frame"))player.classList.add("idle")},2600)}
+function wake(){player.classList.remove("idle");clearTimeout(idleT);idleT=setTimeout(()=>{if(!pv.paused&&!player.classList.contains("frame")&&!$("why").classList.contains("show"))player.classList.add("idle")},2600)}
 player.addEventListener("pointermove",wake);player.addEventListener("touchstart",wake,{passive:true});
 function seekBg(){
   const d=pv.duration||1,p=(pv.currentTime/d)*100;
   let b=0;try{if(pv.buffered.length)b=(pv.buffered.end(pv.buffered.length-1)/d)*100}catch(_){}
   $("pSeek").style.background=`linear-gradient(90deg,var(--cyan) ${p}%,rgba(43,217,254,.25) ${p}%,rgba(43,217,254,.25) ${b}%,var(--raised) ${b}%)`;
 }
+function banner(txt){$("pbannerTxt").textContent=txt;$("pbanner").classList.add("show")}
+function hideBanner(){$("pbanner").classList.remove("show")}
+$("pbannerBack").onclick=()=>{if(!S.current)return;S.playMode="auto";writeRaw("rc_playmode","auto");$("pSrc").value="auto";openPlayer(S.current);hideBanner()};
 function loadCandidate(at){
   const c=S.cands[S.ci];
-  if(!c){showError("Aucune source de lecture disponible pour ce film.");return}
+  if(!c){showError("Aucune source disponible","Toutes les voies natives ont été tentées.","Ouvre « Pourquoi ? » pour le détail, ou essaie le lecteur Drive intégré.");return}
   $("pSrcTag").textContent=c.label;
   $("perr").classList.remove("show");
+  clearTimeout(stallT);
   if(c.kind==="iframe"){
     player.classList.add("frame");
     pv.pause();pv.removeAttribute("src");pv.load();
     pf.src=c.url;$("pspin").classList.remove("show");
     player.classList.remove("idle");
-    toast("Lecteur Drive intégré — contrôles Google.");
+    banner("Lecteur Drive intégré : contrôles Google, enchaînement et reprise indisponibles.");
+    setNow("Lecteur Drive intégré","iframe Google — tes contrôles personnalisés sont remplacés par ceux de Drive.");
+    why("warn","Bascule sur le lecteur Drive intégré","C'est une iframe Google : enchaînement, boucle et reprise ne peuvent pas fonctionner, et l'aspect change.","Clique « Revenir au lecteur Rainbow » pour retrouver ton lecteur.");
     return;
   }
-  player.classList.remove("frame");pf.removeAttribute("src");
+  player.classList.remove("frame");pf.removeAttribute("src");hideBanner();
   $("pspin").classList.add("show");
   pv.src=c.url;pv.load();
   pv.volume=Number($("pVol").value);pv.playbackRate=Number($("pSpeed").value);pv.loop=S.loop;syncMute();
   resumeT=at!=null?at:0;
+  setNow("Tentative : "+c.label,S.current?titleOf(S.current):"");
+  why("info","Ouverture de la source « "+c.label+" »",S.current?titleOf(S.current):"");
+  stallT=setTimeout(()=>{
+    if(pv.readyState<2&&S.current){
+      why("warn","Chargement lent sur « "+c.label+" »","Aucune image après 20 s. Fichier lourd sans faststart, réseau lent, ou source qui ne répond pas.","Le repli automatique essaiera une autre source si la lecture échoue.");
+    }
+  },20000);
   pv.play().catch(()=>{});
 }
-function showError(msg){
-  $("perrMsg").textContent=msg;
+function showError(title,msg,cause){
+  $("perrTitle").textContent=title;$("perrMsg").textContent=msg;$("perrCause").textContent=cause||"";
   $("perr").classList.add("show");$("pspin").classList.remove("show");
   player.classList.remove("idle");
+  setNow(title,msg);
 }
 function openPlayer(f,at){
-  cancelChain();
+  cancelChain();clearTimeout(stallT);
   S.current=f;S.cands=candidates(f);S.ci=0;
   $("pTitle").textContent=titleOf(f);markIndex();
   $("presume").classList.remove("show");
@@ -721,24 +847,27 @@ function openPlayer(f,at){
   if(start==null&&p&&p.t>20&&p.t<(p.d||1e9)-20){
     start=p.t;$("presumeTxt").textContent="Reprendre à "+fmtT(p.t)+" ?";$("presume").classList.add("show");
   }
-  loadCandidate(start);
-  wake();
+  loadCandidate(start);wake();
 }
 function closePlayer(){
-  cancelChain();savePos();
+  cancelChain();clearTimeout(stallT);savePos();
   pv.pause();pv.removeAttribute("src");pv.load();pf.removeAttribute("src");
   player.classList.remove("show","idle","frame");document.body.style.overflow="";
-  $("presume").classList.remove("show");$("pspin").classList.remove("show");$("perr").classList.remove("show");
-  S.current=null;render();
+  $("presume").classList.remove("show");$("pspin").classList.remove("show");$("perr").classList.remove("show");hideBanner();
+  S.current=null;setNow("Aucune lecture en cours","Ouvre un film : le journal se remplit en direct.");render();
 }
 $("pClose").onclick=closePlayer;
 $("pPlay").onclick=()=>{cancelChain();pv.paused?pv.play().catch(()=>{}):pv.pause()};
 pv.addEventListener("play",()=>{$("pPlay").textContent="⏸";wake()});
 pv.addEventListener("pause",()=>{$("pPlay").textContent="▶";player.classList.remove("idle");savePos()});
 pv.addEventListener("loadedmetadata",()=>{
+  clearTimeout(stallT);
   $("pSeek").max=pv.duration||100;
   $("pTime").textContent=fmtT(pv.currentTime)+" / "+fmtT(pv.duration);
   if(resumeT>0){pv.currentTime=resumeT;resumeT=0;$("presume").classList.remove("show")}
+  const c=S.cands[S.ci];
+  setNow("Lecture via "+(c?c.label:"source"),(S.current?titleOf(S.current)+" · ":"")+fmtT(pv.duration)+" · "+pv.videoWidth+"×"+pv.videoHeight);
+  why("ok","Flux ouvert via « "+(c?c.label:"source")+" »","Durée "+fmtT(pv.duration)+" · "+pv.videoWidth+"×"+pv.videoHeight+".");
 });
 pv.addEventListener("timeupdate",()=>{
   if(!scrub){$("pSeek").value=pv.currentTime;seekBg()}
@@ -752,18 +881,27 @@ pv.addEventListener("canplay",()=>$("pspin").classList.remove("show"));
 pv.addEventListener("ended",()=>{clearPos();player.classList.remove("idle");if(S.chain&&!S.loop)startChain()});
 pv.addEventListener("error",()=>{
   if(!pv.getAttribute("src")||!S.current)return;
+  clearTimeout(stallT);
+  const code=pv.error?pv.error.code:0;
+  const pair=MEDIA_CAUSE[code]||["Erreur inconnue","Le navigateur n'a pas précisé la cause."];
+  const failed=S.cands[S.ci];
   const t=pv.currentTime||0;
   S.ci++;
   if(S.ci<S.cands.length){
-    toast("Source « "+S.cands[S.ci-1].label+" » indisponible — bascule sur « "+S.cands[S.ci].label+" ».");
+    why("warn",pair[0]+" sur « "+(failed?failed.label:"source")+" »",pair[1],"Bascule automatique sur « "+S.cands[S.ci].label+" » — tes contrôles restent identiques.");
+    toast("« "+(failed?failed.label:"source")+" » a échoué — passage à « "+S.cands[S.ci].label+" ».");
     loadCandidate(t>1?t:undefined);
   }else{
-    const c={1:"Lecture interrompue.",2:"Erreur réseau — flux coupé ou quota Google atteint.",3:"Décodage impossible — codec non supporté (MP4 H.264/AAC requis).",4:"Toutes les sources ont été refusées — quota de sortie du fichier probable (reset ~24 h)."};
-    showError((pv.error&&c[pv.error.code])||"Erreur de lecture inconnue.");
+    const quota=S.meta[S.current.id]&&S.meta[S.current.id].size>1e9;
+    why("bad","Toutes les sources ont échoué — "+pair[0],pair[1],quota?"Fichier de plus de 1 Go : le quota de sortie quotidien est la cause la plus probable (reset ~24 h).":"Vérifie le partage du fichier, la clé API, et le codec (MP4 H.264/AAC).");
+    showError(pair[0],pair[1],quota?"Fichier volumineux : quota de sortie Google probablement atteint, réinitialisé sous ~24 h.":"Ouvre « Pourquoi ? » pour le journal complet des tentatives.");
   }
 });
 $("pRetry").onclick=()=>{if(S.current){const t=pv.currentTime||undefined;S.cands=candidates(S.current);S.ci=0;loadCandidate(t)}};
-$("pFrame").onclick=()=>{if(!S.current)return;const i=S.cands.findIndex(c=>c.kind==="iframe");if(i>=0){S.ci=i;loadCandidate()}else if(isDrive(S.current.src)){S.cands.push({kind:"iframe",url:frameUrl(driveId(S.current.src)),label:"Lecteur Drive"});S.ci=S.cands.length-1;loadCandidate()}};
+$("pFrame").onclick=()=>{
+  if(!S.current||!isDrive(S.current.src))return;
+  S.cands=[{kind:"iframe",url:frameUrl(driveId(S.current.src)),label:"Lecteur Drive"}];S.ci=0;loadCandidate();
+};
 $("pSeek").addEventListener("input",()=>{cancelChain();scrub=true;pv.currentTime=Number($("pSeek").value);seekBg();$("pTime").textContent=fmtT(pv.currentTime)+" / "+fmtT(pv.duration)});
 $("pSeek").addEventListener("change",()=>{scrub=false});
 $("pVol").addEventListener("input",e=>{pv.volume=Number(e.target.value);pv.muted=false;syncMute()});
@@ -787,11 +925,54 @@ $("pNext").onclick=()=>step(1);$("pPrev").onclick=()=>step(-1);
 $("presumeYes").onclick=()=>{if(S.current&&S.pos[S.current.id])pv.currentTime=S.pos[S.current.id].t;$("presume").classList.remove("show")};
 $("presumeNo").onclick=()=>{pv.currentTime=0;clearPos();$("presume").classList.remove("show")};
 pv.addEventListener("dblclick",()=>$("pFull").click());
+
+/* ---------- test des sources depuis le panneau ---------- */
+function probeNative(src,ms){
+  return new Promise(res=>{
+    const v=document.createElement("video");
+    v.muted=true;v.preload="metadata";v.playsInline=true;
+    let done=false;
+    const fin=(ok,d)=>{if(done)return;done=true;clearTimeout(t);v.removeAttribute("src");try{v.load()}catch(_){}v.remove();res({ok,d})};
+    const t=setTimeout(()=>fin(false,"aucune image après "+Math.round(ms/1000)+" s"),ms);
+    v.addEventListener("loadedmetadata",()=>fin(true,"durée "+fmtT(v.duration)+" · "+v.videoWidth+"×"+v.videoHeight));
+    v.addEventListener("error",()=>fin(false,(MEDIA_CAUSE[v.error?v.error.code:0]||["erreur"])[0]));
+    $("probeHost").appendChild(v);v.src=src;v.load();
+  });
+}
+$("whyProbe").onclick=async()=>{
+  const f=S.current||library().find(x=>isDrive(x.src));
+  if(!f){why("warn","Aucun film à tester","Ajoute un film Drive au catalogue.");return}
+  if(!isDrive(f.src)){why("info","Film non-Drive","Ce film est servi par une URL web classique, il n'a pas de sources Drive à comparer.");return}
+  const id=driveId(f.src);
+  $("whyProbe").disabled=true;
+  why("info","Test des sources — "+titleOf(f),"Comparaison des voies disponibles sur ce fichier.");
+  if(S.key){
+    try{
+      const r=await fetch("https://www.googleapis.com/drive/v3/files/"+id+"?fields=name,size,mimeType&supportsAllDrives=true&key="+encodeURIComponent(S.key));
+      if(r.ok){const j=await r.json();why("ok","Métadonnées accessibles",(j.name||id)+" · "+fmtB(j.size)+" · "+(j.mimeType||"?"),"Clé, partage et API sont valides.")}
+      else{let d="";try{const j=await r.json();d=(j.error&&j.error.message)||""}catch(_){}why("bad","Métadonnées refusées","HTTP "+r.status+(d?" · "+d:""),"Corrige le partage ou la clé avant tout le reste.")}
+    }catch(e){why("warn","Métadonnées bloquées",e.message,"Blocage réseau/CORS — la lecture native peut malgré tout marcher.")}
+    const a=await probeNative(apiUrl(id),15000);
+    why(a.ok?"ok":"bad","Lecture native — API directe",a.d,a.ok?"Cette source fonctionne : sélectionne « API directe ».":"Essaie « Service worker ».");
+  }else{
+    why("warn","Clé API absente","Sans clé, seule la voie service worker est disponible.","Renseigne la clé via le bouton « Clé API ».");
+  }
+  if(navigator.serviceWorker&&navigator.serviceWorker.controller){
+    const b=await probeNative(f.src,15000);
+    why(b.ok?"ok":"bad","Lecture native — service worker",b.d,b.ok?"Cette source fonctionne : sélectionne « Service worker ».":"Vérifie que sw.js est bien à jour.");
+  }else{
+    why("warn","Service worker inactif","Il ne contrôle pas cette page.","Recharge avec Ctrl+Maj+R.");
+  }
+  $("whyProbe").disabled=false;
+};
+
 document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&$("why").classList.contains("show")){closeWhy();return}
   if(player.classList.contains("show")){
     if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
     const k=e.key;
     if(k==="Escape"){closePlayer();return}
+    if(k==="?"){openWhy();return}
     if(player.classList.contains("frame"))return;
     if(k===" "||k==="k"){e.preventDefault();$("pPlay").click()}
     else if(k==="ArrowRight"){cancelChain();pv.currentTime=Math.min((pv.duration||0),pv.currentTime+10);wake()}
@@ -806,6 +987,7 @@ document.addEventListener("keydown",e=>{
   }
   if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)){if(e.key==="Escape")e.target.blur();return}
   if(e.key==="/"){e.preventDefault();$("q").focus()}
+  else if(e.key==="?")openWhy();
   else if(e.key==="Escape"){
     if($("addModal").classList.contains("show"))$("addModal").classList.remove("show");
     else if($("viewModal").classList.contains("show"))$("viewModal").classList.remove("show");
@@ -819,12 +1001,12 @@ function measure(){document.documentElement.style.setProperty("--head",top.offse
 if("ResizeObserver" in window)new ResizeObserver(measure).observe(top);
 window.addEventListener("resize",measure);measure();
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{})}
-renderViews();
+renderViews();renderWhy();updateWhyBadge();
 $("grid").innerHTML=Array.from({length:8},()=>`<div class="skel"><div class="a"></div><div class="b"></div></div>`).join("");
 fetch("videos.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{
   S.base=(Array.isArray(j)?j:(j.videos||[])).map(f=>({...f,id:hid(f.src)}));
   render();enrich();
-}).catch(()=>{S.base=[];render();toast("videos.json introuvable — catalogue local uniquement.")});
+}).catch(()=>{S.base=[];render();why("bad","videos.json introuvable","Le catalogue distant n'a pas pu être chargé.","Vérifie que videos.json est bien à la racine du dépôt.")});
 })();
 </script>
 </body>
