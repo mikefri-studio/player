@@ -2,19 +2,5 @@
   {
     "title": "Film personnel",
     "src": "drive/1tzm86mdijbYc6sQi2pMRQnp5imM5LoI_"
-  },
-  {
-    "title": "Big Buck Bunny",
-    "year": 2008,
-    "duration": "9:56",
-    "seconds": 596,
-    "src": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
-  },
-  {
-    "title": "Elephants Dream",
-    "year": 2006,
-    "duration": "10:53",
-    "seconds": 653,
-    "src": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4"
   }
 ]
