@@ -48,7 +48,7 @@ select:focus{outline:none;border-color:var(--cyan)}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .fchip{border:1px solid var(--line);background:var(--raised);color:var(--muted);border-radius:99px;padding:7px 13px;font-size:12px;font-weight:500;cursor:pointer;transition:.2s}
 .fchip:hover{color:var(--ink)}
-.fchip.on{color:#07080D;background:linear-gradient(120deg,var(--cyan),var(--blue));border-color:transparent;font-weight:700}
+.fchip.on{color:#07080D;background:linear-gradient(120deg,var(--amber),var(--orange));border-color:transparent;font-weight:700}
 .hbtn{border:1px solid var(--line);background:var(--raised);color:var(--muted);border-radius:99px;padding:8px 14px;font-size:12px;font-weight:600;cursor:pointer;transition:.2s;text-decoration:none;white-space:nowrap}
 .hbtn:hover{color:var(--cyan);border-color:var(--cyan)}
 .hbtn.add{background:linear-gradient(120deg,var(--blue),var(--violet) 60%,var(--magenta));color:#07080D;border:none;font-weight:700}
@@ -73,8 +73,6 @@ main{position:relative;z-index:2;max-width:1400px;margin:0 auto;padding:calc(var
 .card-f:hover .glyph{transform:scale(1.15)}
 .badge{position:absolute;top:10px;left:10px;z-index:3;font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.08em;padding:4px 9px;border-radius:99px;background:rgba(7,8,13,.7);backdrop-filter:blur(6px)}
 .badge.drive{color:var(--cyan);border:1px solid rgba(43,217,254,.4)}
-.badge.mega{color:var(--violet);border:1px solid rgba(164,107,255,.4)}
-.badge.web{color:var(--amber);border:1px solid rgba(255,197,61,.4)}
 .dur{position:absolute;bottom:10px;right:10px;z-index:3;font-family:var(--mono);font-size:11px;color:var(--ink);background:rgba(7,8,13,.75);padding:3px 8px;border-radius:7px}
 .resumeb{position:absolute;bottom:10px;left:10px;z-index:3;font-family:var(--mono);font-size:10px;color:var(--green);background:rgba(7,8,13,.75);padding:3px 8px;border-radius:7px}
 .fav{position:absolute;top:8px;right:8px;z-index:4;background:rgba(7,8,13,.6);border:none;color:var(--faint);width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:14px;transition:.2s}
@@ -186,10 +184,6 @@ main{position:relative;z-index:2;max-width:1400px;margin:0 auto;padding:calc(var
     <div class="brand"><b>R</b><b>A</b><b>I</b><b>N</b><b>B</b><b>O</b><b>W</b> CINEMA</div>
     <div class="search"><input id="q" type="text" placeholder="Rechercher un film…" aria-label="Rechercher"></div>
     <div class="chips" id="filters">
-      <button class="fchip on" data-f="all">Tous</button>
-      <button class="fchip" data-f="drive">Drive</button>
-      <button class="fchip" data-f="mega">MEGA</button>
-      <button class="fchip" data-f="web">Web</button>
       <button class="fchip" data-f="fav">★ Favoris</button>
     </div>
     <select id="sort" aria-label="Trier">
@@ -325,7 +319,6 @@ function durOf(f){const m=S.meta[f.id];return m&&m.dur?m.dur:(f.seconds||0)}
 function compute(){
   let list=library();
   if(S.filter==="fav")list=list.filter(f=>S.favs.has(f.id));
-  else if(S.filter!=="all")list=list.filter(f=>srcKind(f.src)===S.filter);
   if(S.q)list=list.filter(f=>titleOf(f).toLowerCase().includes(S.q));
   const by={added:(a,b)=>(b.addedAt||0)-(a.addedAt||0),title:(a,b)=>titleOf(a).localeCompare(titleOf(b),"fr"),year:(a,b)=>(b.year||0)-(a.year||0),dur:(a,b)=>durOf(b)-durOf(a),manual:(a,b)=>{const ia=S.order.indexOf(a.id),ib=S.order.indexOf(b.id);return(ia<0?1e9:ia)-(ib<0?1e9:ib)}};
   list.sort(by[S.sort]||by.added);
@@ -357,7 +350,7 @@ function render(){
   $("grid").innerHTML=list.map(cardHTML).join("");
   $("count").textContent=list.length+" film"+(list.length>1?"s":"");
   $("empty").hidden=list.length>0;
-  $("emptyMsg").textContent=library().length===0?"Ton catalogue est vide. Ajoute ton premier film Drive.":"Aucun film ne correspond à cette recherche.";
+  $("emptyMsg").textContent=library().length===0?"Ton catalogue est vide. Ajoute ton premier film Drive.":(S.filter==="fav"?"Aucun favori pour l'instant.":"Aucun film ne correspond à cette recherche.");
 }
 function updateCard(id){
   const el=document.querySelector(`.card-f[data-id="${id}"]`);if(!el)return;
@@ -475,8 +468,8 @@ $("q").addEventListener("input",e=>{S.q=e.target.value.trim().toLowerCase();rend
 $("sort").addEventListener("change",e=>{S.sort=e.target.value;render()});
 $("filters").addEventListener("click",e=>{
   const b=e.target.closest(".fchip");if(!b)return;
-  S.filter=b.dataset.f;
-  document.querySelectorAll(".fchip").forEach(x=>x.classList.toggle("on",x===b));
+  S.filter=(S.filter==="fav")?"all":"fav";
+  b.classList.toggle("on",S.filter==="fav");
   render();
 });
 
