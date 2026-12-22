@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#07080D">
 <title>Rainbow Cinema</title>
+<link rel="icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -126,6 +127,13 @@ main{position:relative;z-index:2;max-width:1400px;margin:0 auto;padding:calc(var
 .player{position:fixed;inset:0;z-index:100;background:#000;display:none;flex-direction:column}
 .player.show{display:flex}
 .player video{flex:1;width:100%;min-height:0;background:#000;object-fit:contain}
+#pFrame{display:none;flex:1;width:100%;min-height:0;border:0;background:#000}
+.player.framemode video{display:none}
+.player.framemode #pFrame{display:block}
+.player.framemode .pctl{display:none}
+.pnotice{position:absolute;bottom:0;left:0;right:0;z-index:4;display:none;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 22px;background:linear-gradient(0deg,rgba(0,0,0,.9),transparent);font-size:12px;color:var(--muted)}
+.player.framemode .pnotice{display:flex}
+.pnotice .hbtn{padding:6px 12px;font-size:11px}
 .ptop{position:absolute;top:0;left:0;right:0;padding:18px 22px;display:flex;align-items:center;gap:14px;background:linear-gradient(180deg,rgba(0,0,0,.8),transparent);transition:opacity .3s;z-index:3}
 .ptop h2{font-family:var(--display);font-weight:600;font-size:clamp(15px,2.4vw,22px);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pnav{display:flex;gap:8px}
@@ -143,7 +151,7 @@ main{position:relative;z-index:2;max-width:1400px;margin:0 auto;padding:calc(var
 .pvol::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:var(--cyan)}
 .pvol::-moz-range-thumb{width:12px;height:12px;border:none;border-radius:50%;background:var(--cyan)}
 .psel{background:rgba(13,16,23,.8);border:1px solid var(--line);color:var(--muted);border-radius:8px;font-size:12px;padding:6px 8px;cursor:pointer}
-.player.idle .ptop,.player.idle .pctl{opacity:0;pointer-events:none}
+.player.idle .ptop,.player.idle .pctl,.player.idle .pnotice{opacity:0;pointer-events:none}
 .player.idle{cursor:none}
 .presume{position:absolute;top:74px;left:50%;transform:translateX(-50%);z-index:4;background:rgba(13,16,23,.92);border:1px solid var(--line);border-radius:99px;padding:9px 10px 9px 18px;display:none;align-items:center;gap:12px;font-size:13px;backdrop-filter:blur(8px);max-width:calc(100vw - 32px)}
 .presume.show{display:flex;animation:rise .3s both}
@@ -169,7 +177,7 @@ main{position:relative;z-index:2;max-width:1400px;margin:0 auto;padding:calc(var
   .grid{grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px}
   .cbody h3{font-size:13px;min-height:34px}
   .pvol{width:60px}.ptime{font-size:11px}
-  .ptop,.pctl{padding-left:14px;padding-right:14px}
+  .ptop,.pctl,.pnotice{padding-left:14px;padding-right:14px}
   .keypop{right:14px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -202,9 +210,11 @@ main{position:relative;z-index:2;max-width:1400px;margin:0 auto;padding:calc(var
     <button class="hbtn add" id="addBtn">+ Ajouter</button>
   </div>
   <div class="keypop" id="keyPop">
-    <p>Optionnel : clé Google Drive API — lecture via l'API officielle (avance/retour parfaits) + noms, durées et résolutions. Sans clé, les films Drive se lisent quand même en direct. Partagée avec la page Diagnostic.</p>
-    <input type="password" id="keyInput" placeholder="AIza…" spellcheck="false">
-    <button class="hbtn add" id="keySave" style="width:100%">Enregistrer</button>
+    <p>Optionnel : clé Google Drive API — lecture via l'API officielle (reprise, vitesse, PiP) + noms, durées et résolutions. Sans clé, les films Drive se lisent via le lecteur Google intégré. Partagée avec la page Diagnostic.</p>
+    <form onsubmit="return false">
+      <input type="password" id="keyInput" placeholder="AIza…" spellcheck="false" autocomplete="off">
+      <button class="hbtn add" id="keySave" type="button" style="width:100%">Enregistrer</button>
+    </form>
   </div>
 </header>
 
@@ -236,6 +246,7 @@ main{position:relative;z-index:2;max-width:1400px;margin:0 auto;padding:calc(var
 
 <div class="player" id="player">
   <video id="pv" playsinline preload="metadata"></video>
+  <iframe id="pFrame" allow="autoplay; encrypted-media; fullscreen" allowfullscreen title="Lecteur Google Drive"></iframe>
   <div class="pspin" id="pspin"><i></i></div>
   <div class="ptop">
     <button class="pib" id="pClose" title="Fermer (Échap)">✕</button>
@@ -256,10 +267,16 @@ main{position:relative;z-index:2;max-width:1400px;margin:0 auto;padding:calc(var
       <p id="perrMsg"></p>
       <div class="row">
         <button class="hbtn add" id="pRetry">Réessayer</button>
-        <button class="hbtn" id="pAlt" hidden>Essayer via service worker</button>
+        <button class="hbtn" id="pAlt" hidden>Essayer le lecteur Google</button>
         <a class="hbtn" href="drive-test.html">Ouvrir le diagnostic</a>
       </div>
     </div>
+  </div>
+  <div class="pnotice" id="pnotice">
+    <span>🔒 Lecteur Google intégré — Google bloque la lecture directe des gros fichiers sans clé API.</span>
+    <div class="spacer"></div>
+    <button class="hbtn" id="pDirect">Essayer lecture directe</button>
+    <button class="hbtn add" id="pKey">🔑 Clé API (lecteur complet)</button>
   </div>
   <div class="pctl" id="pctl">
     <input type="range" class="seek" id="pSeek" min="0" max="100" value="0" step="0.1" aria-label="Position">
@@ -297,20 +314,17 @@ const srcKind=s=>s.startsWith("drive/")?"drive":s.startsWith("mega/")?"mega":"we
 const driveId=s=>s.slice(6);
 const extractId=raw=>{const s=(raw||"").trim();let m=s.match(/\/d\/([A-Za-z0-9_-]{20,})/);if(m)return m[1];m=s.match(/[?&]id=([A-Za-z0-9_-]{20,})/);if(m)return m[1];return /^[A-Za-z0-9_-]{20,}$/.test(s)?s:null};
 const driveUrl=id=>"https://www.googleapis.com/drive/v3/files/"+id+"?alt=media&supportsAllDrives=true&key="+encodeURIComponent(S.key);
+const frameSrc=id=>"https://drive.google.com/file/d/"+id+"/preview";
 
-const S={base:[],added:store.get("rc_added",[]),removed:new Set(store.get("rc_removed",[])),favs:new Set(store.get("rc_favs",[])),order:store.get("rc_order",[]),pos:store.get("rc_pos",{}),meta:store.get("rc_meta",{}),key:readKey(),q:"",filter:"all",sort:"added",current:null,visible:[],drawerId:null,forceSw:false};
+const S={base:[],added:store.get("rc_added",[]),removed:new Set(store.get("rc_removed",[])),favs:new Set(store.get("rc_favs",[])),order:store.get("rc_order",[]),pos:store.get("rc_pos",{}),meta:store.get("rc_meta",{}),key:readKey(),q:"",filter:"all",sort:"added",current:null,visible:[],drawerId:null,mode:"native"};
 
-/* ---- Sources Drive : lecture directe SANS clé, avec repli automatique ----
-   1) clé API saisie  → API officielle (seek parfait)
-   2) usercontent     → téléchargement direct (confirm=t passe la page
-                        « analyse antivirus impossible » des fichiers > 100 Mo)
-   3) uc?export       → ancien endpoint, secours si usercontent est limité
-   En mode forcé (bouton service worker) : SW d'abord, puis les mêmes replis. */
+/* Sources directes : API (clé) → usercontent → uc.
+   Sans clé, Google renvoie une page HTML antivirus sur les gros fichiers :
+   on utilise alors le lecteur Google intégré (/preview), qui lit toujours. */
 function driveSources(f){
   const id=driveId(f.src);
   const uc="https://drive.usercontent.google.com/download?id="+id+"&export=download&confirm=t";
   const uc2="https://drive.google.com/uc?export=download&id="+id+"&confirm=t";
-  if(S.forceSw)return[f.src,uc,uc2];
   if(S.key)return[driveUrl(id),uc,uc2];
   return[uc,uc2];
 }
@@ -467,7 +481,11 @@ $("filters").addEventListener("click",e=>{
 });
 
 $("keyBtn").onclick=()=>{$("keyPop").classList.toggle("show");$("keyInput").value=S.key};
-$("keySave").onclick=()=>{S.key=$("keyInput").value.trim();writeKey(S.key);$("keyPop").classList.remove("show");$("keyBtn").textContent=S.key?"Clé ✓":"Clé API";toast("Clé enregistrée.");enrich()};
+$("keySave").onclick=()=>{
+  S.key=$("keyInput").value.trim();writeKey(S.key);$("keyPop").classList.remove("show");
+  $("keyBtn").textContent=S.key?"Clé ✓":"Clé API";toast("Clé enregistrée.");enrich();
+  if(S.current&&srcKind(S.current.src)==="drive")openPlayer(S.current,pv.currentTime||undefined,"native");
+};
 if(S.key)$("keyBtn").textContent="Clé ✓";
 
 function openAdd(){$("addModal").classList.add("show");$("addInput").value="";setTimeout(()=>$("addInput").focus(),50)}
@@ -486,36 +504,49 @@ $("addGo").onclick=()=>{
 };
 $("addInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("addGo").click()});
 
-const pv=$("pv"),player=$("player");
+const pv=$("pv"),player=$("player"),pFrame=$("pFrame");
 let scrub=false,idleT=null,lastSave=0,resumeT=0;
-function savePos(){if(S.current&&pv.duration&&pv.currentTime>5){S.pos[S.current.id]={t:pv.currentTime,d:pv.duration};store.set("rc_pos",S.pos)}}
+function savePos(){if(S.mode==="native"&&S.current&&pv.duration&&pv.currentTime>5){S.pos[S.current.id]={t:pv.currentTime,d:pv.duration};store.set("rc_pos",S.pos)}}
 function clearPos(){if(S.current){delete S.pos[S.current.id];store.set("rc_pos",S.pos)}}
-function wake(){player.classList.remove("idle");clearTimeout(idleT);idleT=setTimeout(()=>{if(!pv.paused)player.classList.add("idle")},2600)}
+function wake(){player.classList.remove("idle");clearTimeout(idleT);idleT=setTimeout(()=>{if(S.mode==="frame"||!pv.paused)player.classList.add("idle")},2600)}
 player.addEventListener("pointermove",wake);player.addEventListener("touchstart",wake,{passive:true});
 function seekBg(){
   const d=pv.duration||1,p=(pv.currentTime/d)*100;
   let b=0;try{if(pv.buffered.length)b=(pv.buffered.end(pv.buffered.length-1)/d)*100}catch(_){}
   $("pSeek").style.background=`linear-gradient(90deg,var(--cyan) ${p}%,rgba(43,217,254,.25) ${p}%,rgba(43,217,254,.25) ${b}%,var(--raised) ${b}%)`;
 }
-function openPlayer(f,at,forceSw){
-  S.current=f;S.forceSw=!!forceSw;
+function openPlayer(f,at,mode){
+  S.current=f;
+  const k=srcKind(f.src);
+  /* Sans clé : lecteur Google intégré d'emblée (fiable). Avec clé : lecteur natif. */
+  S.mode=mode||(k==="drive"&&!S.key?"frame":"native");
   $("pTitle").textContent=titleOf(f);
   $("perr").classList.remove("show");$("presume").classList.remove("show");
-  $("pAlt").hidden=!(srcKind(f.src)==="drive"&&!S.forceSw);
-  $("pspin").classList.add("show");
+  $("pAlt").hidden=!(k==="drive"&&S.mode==="native");
   player.classList.add("show");document.body.style.overflow="hidden";
-  pv.src=playableSrc(f);pv.load();
-  pv.volume=Number($("pVol").value);pv.playbackRate=Number($("pSpeed").value);syncMute();
-  const p=S.pos[f.id];
-  if(at!=null){resumeT=at}
-  else if(p&&p.t>20&&p.t<(p.d||1e9)-20){resumeT=p.t;$("presumeTxt").textContent=`Reprendre à ${fmtT(p.t)} ?`;$("presume").classList.add("show")}
-  else resumeT=0;
-  pv.play().catch(()=>{});
+  if(S.mode==="frame"&&k==="drive"){
+    player.classList.add("framemode");
+    pv.pause();pv.removeAttribute("src");pv.load();
+    pFrame.src=frameSrc(driveId(f.src));
+    $("pspin").classList.remove("show");
+  }else{
+    S.mode="native";
+    player.classList.remove("framemode");
+    pFrame.removeAttribute("src");
+    $("pspin").classList.add("show");
+    pv.src=playableSrc(f);pv.load();
+    pv.volume=Number($("pVol").value);pv.playbackRate=Number($("pSpeed").value);syncMute();
+    const p=S.pos[f.id];
+    if(at!=null){resumeT=at}
+    else if(p&&p.t>20&&p.t<(p.d||1e9)-20){resumeT=p.t;$("presumeTxt").textContent=`Reprendre à ${fmtT(p.t)} ?`;$("presume").classList.add("show")}
+    else resumeT=0;
+    pv.play().catch(()=>{});
+  }
   wake();
 }
 function closePlayer(){
-  savePos();pv.pause();pv.removeAttribute("src");pv.load();
-  player.classList.remove("show","idle");document.body.style.overflow="";
+  savePos();pv.pause();pv.removeAttribute("src");pv.load();pFrame.removeAttribute("src");
+  player.classList.remove("show","idle","framemode");document.body.style.overflow="";
   $("presume").classList.remove("show");$("pspin").classList.remove("show");$("perr").classList.remove("show");
   S.current=null;render();
 }
@@ -540,20 +571,28 @@ pv.addEventListener("canplay",()=>$("pspin").classList.remove("show"));
 pv.addEventListener("ended",()=>{clearPos();player.classList.remove("idle")});
 pv.addEventListener("error",()=>{
   if(!pv.getAttribute("src"))return;
-  if(pv.error&&pv.error.code===1)return; /* lecture abortée (changement de source) : on ignore */
-  /* Repli automatique : source suivante de la chaîne, à la même position */
+  if(pv.error&&pv.error.code===1)return;
+  /* Repli 1 : source directe suivante */
   if(S.current&&srcKind(S.current.src)==="drive"&&chainIdx<srcChain.length-1){
     chainIdx++;
     if(pv.currentTime>5)resumeT=pv.currentTime;
     pv.src=srcChain[chainIdx];pv.load();pv.play().catch(()=>{});
     return;
   }
+  /* Repli 2 : lecteur Google intégré (Google renvoie du HTML antivirus sans clé) */
+  if(S.current&&srcKind(S.current.src)==="drive"){
+    toast("Lecture directe bloquée par Google — bascule sur le lecteur Google.");
+    openPlayer(S.current,undefined,"frame");
+    return;
+  }
   const c={1:"Lecture interrompue.",2:"Erreur réseau — flux coupé ou quota Google atteint.",3:"Décodage impossible — codec non supporté (privilégie MP4 H.264/AAC).",4:"Source illisible — vérifie l'ID, le partage, la clé, ou le service worker."};
   $("perrMsg").textContent=(pv.error&&c[pv.error.code])||"Erreur de lecture inconnue.";
   $("perr").classList.add("show");$("pspin").classList.remove("show");
 });
-$("pRetry").onclick=()=>{if(S.current){const t=pv.currentTime||undefined;openPlayer(S.current,t,S.forceSw)}};
-$("pAlt").onclick=()=>{if(S.current){const t=pv.currentTime||undefined;openPlayer(S.current,t,true)}};
+$("pRetry").onclick=()=>{if(S.current){const t=pv.currentTime||undefined;openPlayer(S.current,t,S.mode)}};
+$("pAlt").onclick=()=>{if(S.current)openPlayer(S.current,undefined,"frame")};
+$("pDirect").onclick=()=>{if(S.current)openPlayer(S.current,undefined,"native")};
+$("pKey").onclick=()=>{$("keyPop").classList.add("show");$("keyInput").value=S.key;$("keyInput").focus()};
 $("pSeek").addEventListener("input",()=>{scrub=true;pv.currentTime=Number($("pSeek").value);seekBg();$("pTime").textContent=fmtT(pv.currentTime)+" / "+fmtT(pv.duration)});
 $("pSeek").addEventListener("change",()=>{scrub=false});
 $("pVol").addEventListener("input",e=>{pv.volume=Number(e.target.value);pv.muted=false;syncMute()});
@@ -572,8 +611,9 @@ document.addEventListener("keydown",e=>{
   if(!player.classList.contains("show"))return;
   if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
   const k=e.key;
+  if(k==="Escape"){closePlayer();return}
+  if(S.mode==="frame"){if(k==="n")step(1);else if(k==="p")step(-1);return}
   if(k===" "||k==="k"){e.preventDefault();$("pPlay").click()}
-  else if(k==="Escape")closePlayer();
   else if(k==="ArrowRight"){pv.currentTime=Math.min((pv.duration||0),pv.currentTime+10);wake()}
   else if(k==="ArrowLeft"){pv.currentTime=Math.max(0,pv.currentTime-10);wake()}
   else if(k==="ArrowUp"){e.preventDefault();pv.volume=Math.min(1,pv.volume+.1);$("pVol").value=pv.volume;syncMute()}
