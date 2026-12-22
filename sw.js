@@ -6,7 +6,7 @@
    ============================================================ */
 
 // ① Colle ta clé API Google Cloud ici (Identifiants → Clé API)
-const DRIVE_API_KEY = "COLLE_TA_CLE_API_ICI";
+const DRIVE_API_KEY = "AIzaSyCtprMnGsoCRfqOuZLqxCCts-CdiRDkK4o";
 
 // Capture /drive/ID quel que soit le sous-dossier du site
 const DRIVE_PATH = /\/drive\/([A-Za-z0-9_-]{20,})\/?$/;
