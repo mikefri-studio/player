@@ -1,6 +1,6 @@
 /* Rainbow Cinema — service worker.
    Relaie /drive/ID vers ton proxy (clé côté serveur). Aucun secret ici. */
-const PROXY = "https://REMPLACE-MOI.workers.dev"; // ou https://xxx.vercel.app/api/drive
+const PROXY = "https://red-wave-0d6e.mikefri-app.workers.dev/"; // ou https://xxx.vercel.app/api/drive
 const DRIVE_PATH = /\/drive\/([A-Za-z0-9_-]{20,})\/?$/;
 
 self.addEventListener("install", () => self.skipWaiting());
