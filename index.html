@@ -200,6 +200,7 @@ main{position:relative;z-index:2;max-width:1400px;margin:0 auto;padding:calc(var
       <option value="manual">Ordre manuel</option>
     </select>
     <span class="count" id="count"></span>
+    <span class="count" id="proxyState">proxy…</span>
     <div class="spacer"></div>
     <a class="hbtn" href="drive-test.html">Diagnostic</a>
     <button class="hbtn add" id="addBtn">+ Ajouter</button>
@@ -234,7 +235,7 @@ main{position:relative;z-index:2;max-width:1400px;margin:0 auto;padding:calc(var
 
 <div class="player" id="player">
   <video id="pv" playsinline preload="metadata"></video>
-  <iframe id="pFrame" title="Lecteur Google Drive" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>
+  <iframe id="pFrame" title="Lecteur Google Drive" allow="autoplay; encrypted-media; fullscreen; picture-in-picture"></iframe>
   <div class="pspin" id="pspin"><i></i></div>
   <div class="ptop">
     <button class="pib" id="pClose" title="Fermer (Échap)">✕</button>
@@ -288,9 +289,7 @@ main{position:relative;z-index:2;max-width:1400px;margin:0 auto;padding:calc(var
 <script>
 (function(){
 "use strict";
-/* ====== CONFIG : colle ici l'URL de ton proxy (Cloudflare ou Vercel /api/drive) ====== */
-const PROXY = "https://red-wave-0d6e.mikefri-app.workers.dev/";
-/* ================================================================================== */
+const PROXY = "https://red-wave-0d6e.mikefri-app.workers.dev";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const hid=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)};
@@ -306,6 +305,7 @@ const thumbUrl=id=>"https://drive.google.com/thumbnail?id="+id+"&sz=w640";
 const frameSrc=id=>"https://drive.google.com/file/d/"+id+"/preview";
 
 const S={base:[],added:store.get("rc_added",[]),removed:new Set(store.get("rc_removed",[])),favs:new Set(store.get("rc_favs",[])),order:store.get("rc_order",[]),pos:store.get("rc_pos",{}),meta:store.get("rc_meta",{}),q:"",filter:"all",sort:"added",current:null,visible:[],drawerId:null,mode:"native"};
+let proxyWarned=false;
 
 function driveSources(f){
   const id=driveId(f.src);
@@ -369,12 +369,25 @@ function updateCard(id){
   el.querySelector(".sub").innerHTML=`<span>${f.year||""}</span>${m&&m.w?`<span>${m.w}×${m.h}</span>`:""}${m&&m.size?`<span>${fmtB(m.size)}</span>`:""}`;
 }
 
+function proxyBad(msg){
+  const el=$("proxyState");el.textContent="proxy ✕";el.style.color="var(--red)";el.title=msg||"";
+  if(!proxyWarned){proxyWarned=true;toast("Proxy : "+(msg||"erreur"),"Diagnostic",()=>window.open(PROXY+"?diag=1","_blank"));}
+}
+async function checkProxy(){
+  const el=$("proxyState");
+  try{
+    const r=await fetch(PROXY+"?diag=1");
+    const j=await r.json();
+    if(j.status===200){el.textContent="proxy ✓";el.style.color="var(--green)";el.title="Clé et API opérationnelles";}
+    else proxyBad(j.googleMessage||("HTTP "+j.status));
+  }catch(e){el.textContent="proxy injoignable";el.style.color="var(--red)";}
+}
 async function enrich(){
   for(const f of library()){
     if(srcKind(f.src)!=="drive"||S.meta[f.id])continue;
     try{
       const r=await fetch(proxyMeta(driveId(f.src)));
-      if(!r.ok)continue;
+      if(!r.ok){let m="";try{const j=await r.json();m=(j.error&&j.error.message)||""}catch(_){}proxyBad(m||("HTTP "+r.status));continue;}
       const j=await r.json(),vm=j.videoMediaMetadata||{};
       S.meta[f.id]={name:j.name,size:Number(j.size)||0,dur:vm.durationMillis?vm.durationMillis/1000:0,w:vm.width||0,h:vm.height||0};
       store.set("rc_meta",S.meta);updateCard(f.id);
@@ -497,7 +510,7 @@ function seekBg(){
 function openPlayer(f,at,mode){
   S.current=f;
   const k=srcKind(f.src);
-  S.mode=mode||(k==="drive"?"native":"native");
+  S.mode=mode||"native";
   $("pTitle").textContent=titleOf(f);
   $("perr").classList.remove("show");$("presume").classList.remove("show");
   player.classList.add("show");document.body.style.overflow="hidden";
@@ -581,7 +594,7 @@ $("pSeek").addEventListener("input",()=>{scrub=true;pv.currentTime=Number($("pSe
 $("pSeek").addEventListener("change",()=>{scrub=false});
 $("pVol").addEventListener("input",e=>{pv.volume=Number(e.target.value);pv.muted=false;syncMute()});
 $("pMute").onclick=()=>{pv.muted=!pv.muted;syncMute()};
-function syncMute(){$("pMute").textContent=pv.muted||pv.volume===0?"🔇":""}
+function syncMute(){$("pMute").textContent=pv.muted||pv.volume===0?"🔇":"🔊"}
 $("pSpeed").addEventListener("change",e=>pv.playbackRate=Number(e.target.value));
 $("pFull").onclick=()=>{document.fullscreenElement?document.exitFullscreen().catch(()=>{}):player.requestFullscreen?.().catch(()=>{})};
 if(!document.pictureInPictureEnabled)$("pPip").style.display="none";
@@ -619,9 +632,9 @@ if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js",{updat
 $("grid").innerHTML=Array.from({length:6},()=>`<div class="skel"><div class="a"></div><div class="b"></div></div>`).join("");
 fetch("videos.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{
   S.base=(Array.isArray(j)?j:(j.videos||[])).map(f=>({...f,id:hid(f.src)}));
-  render();enrich();
+  render();enrich();checkProxy();
 }).catch(()=>{
-  S.base=[];render();
+  S.base=[];render();checkProxy();
   toast("videos.json introuvable — catalogue local uniquement.");
 });
 })();
