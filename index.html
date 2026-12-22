@@ -202,7 +202,7 @@ main{position:relative;z-index:2;max-width:1400px;margin:0 auto;padding:calc(var
     <button class="hbtn add" id="addBtn">+ Ajouter</button>
   </div>
   <div class="keypop" id="keyPop">
-    <p>Clé Google Drive API — elle sert à lire les films Drive en direct et à afficher noms, durées et résolutions. Partagée avec la page Diagnostic.</p>
+    <p>Optionnel : clé Google Drive API — lecture via l'API officielle (avance/retour parfaits) + noms, durées et résolutions. Sans clé, les films Drive se lisent quand même en direct. Partagée avec la page Diagnostic.</p>
     <input type="password" id="keyInput" placeholder="AIza…" spellcheck="false">
     <button class="hbtn add" id="keySave" style="width:100%">Enregistrer</button>
   </div>
@@ -300,9 +300,25 @@ const driveUrl=id=>"https://www.googleapis.com/drive/v3/files/"+id+"?alt=media&s
 
 const S={base:[],added:store.get("rc_added",[]),removed:new Set(store.get("rc_removed",[])),favs:new Set(store.get("rc_favs",[])),order:store.get("rc_order",[]),pos:store.get("rc_pos",{}),meta:store.get("rc_meta",{}),key:readKey(),q:"",filter:"all",sort:"added",current:null,visible:[],drawerId:null,forceSw:false};
 
+/* ---- Sources Drive : lecture directe SANS clé, avec repli automatique ----
+   1) clé API saisie  → API officielle (seek parfait)
+   2) usercontent     → téléchargement direct (confirm=t passe la page
+                        « analyse antivirus impossible » des fichiers > 100 Mo)
+   3) uc?export       → ancien endpoint, secours si usercontent est limité
+   En mode forcé (bouton service worker) : SW d'abord, puis les mêmes replis. */
+function driveSources(f){
+  const id=driveId(f.src);
+  const uc="https://drive.usercontent.google.com/download?id="+id+"&export=download&confirm=t";
+  const uc2="https://drive.google.com/uc?export=download&id="+id+"&confirm=t";
+  if(S.forceSw)return[f.src,uc,uc2];
+  if(S.key)return[driveUrl(id),uc,uc2];
+  return[uc,uc2];
+}
+let srcChain=[],chainIdx=0;
 function playableSrc(f){
-  if(srcKind(f.src)==="drive"&&S.key&&!S.forceSw)return driveUrl(driveId(f.src));
-  return f.src;
+  srcChain=srcKind(f.src)==="drive"?driveSources(f):[f.src];
+  chainIdx=0;
+  return srcChain[0];
 }
 function library(){const m=new Map();S.base.forEach(f=>m.set(f.id,f));S.added.forEach(f=>m.set(f.id,f));S.removed.forEach(id=>m.delete(id));return[...m.values()]}
 function titleOf(f){return(S.meta[f.id]&&S.meta[f.id].name)||f.title||"Film"}
@@ -524,6 +540,14 @@ pv.addEventListener("canplay",()=>$("pspin").classList.remove("show"));
 pv.addEventListener("ended",()=>{clearPos();player.classList.remove("idle")});
 pv.addEventListener("error",()=>{
   if(!pv.getAttribute("src"))return;
+  if(pv.error&&pv.error.code===1)return; /* lecture abortée (changement de source) : on ignore */
+  /* Repli automatique : source suivante de la chaîne, à la même position */
+  if(S.current&&srcKind(S.current.src)==="drive"&&chainIdx<srcChain.length-1){
+    chainIdx++;
+    if(pv.currentTime>5)resumeT=pv.currentTime;
+    pv.src=srcChain[chainIdx];pv.load();pv.play().catch(()=>{});
+    return;
+  }
   const c={1:"Lecture interrompue.",2:"Erreur réseau — flux coupé ou quota Google atteint.",3:"Décodage impossible — codec non supporté (privilégie MP4 H.264/AAC).",4:"Source illisible — vérifie l'ID, le partage, la clé, ou le service worker."};
   $("perrMsg").textContent=(pv.error&&c[pv.error.code])||"Erreur de lecture inconnue.";
   $("perr").classList.add("show");$("pspin").classList.remove("show");
