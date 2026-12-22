@@ -497,7 +497,7 @@ $("addGo").onclick=()=>{
 $("addInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("addGo").click()});
 
 const pv=$("pv"),player=$("player");
-let scrub=false,idleT=null,lastSave=0,resumeT=0;
+let scrub=false,idleT=null,lastSave=0,resumeT=0,autoT=null;
 function savePos(){if(S.mode!=="native")return;if(S.current&&pv.duration&&pv.currentTime>5){S.pos[S.current.id]={t:pv.currentTime,d:pv.duration};store.set("rc_pos",S.pos)}}
 function clearPos(){if(S.current){delete S.pos[S.current.id];store.set("rc_pos",S.pos)}}
 function wake(){player.classList.remove("idle");clearTimeout(idleT);if(S.mode==="native")idleT=setTimeout(()=>{if(!pv.paused)player.classList.add("idle")},2600)}
@@ -508,6 +508,7 @@ function seekBg(){
   $("pSeek").style.background=`linear-gradient(90deg,var(--cyan) ${p}%,rgba(43,217,254,.25) ${p}%,rgba(43,217,254,.25) ${b}%,var(--raised) ${b}%)`;
 }
 function openPlayer(f,at,mode){
+  clearTimeout(autoT);
   S.current=f;
   const k=srcKind(f.src);
   S.mode=mode||"native";
@@ -537,6 +538,7 @@ function openPlayer(f,at,mode){
   wake();
 }
 function closePlayer(){
+  clearTimeout(autoT);
   savePos();pv.pause();pv.removeAttribute("src");pv.load();
   $("pFrame").removeAttribute("src");
   player.classList.remove("show","idle","framemode");document.body.style.overflow="";
@@ -561,7 +563,7 @@ pv.addEventListener("progress",seekBg);
 pv.addEventListener("waiting",()=>$("pspin").classList.add("show"));
 pv.addEventListener("playing",()=>{$("pspin").classList.remove("show");$("perr").classList.remove("show")});
 pv.addEventListener("canplay",()=>$("pspin").classList.remove("show"));
-pv.addEventListener("ended",()=>{clearPos();player.classList.remove("idle")});
+pv.addEventListener("ended",()=>{clearPos();player.classList.remove("idle");autoNext()});
 pv.addEventListener("error",async()=>{
   if(!pv.getAttribute("src"))return;
   if(pv.error&&pv.error.code===1)return;
@@ -599,7 +601,22 @@ $("pSpeed").addEventListener("change",e=>pv.playbackRate=Number(e.target.value))
 $("pFull").onclick=()=>{document.fullscreenElement?document.exitFullscreen().catch(()=>{}):player.requestFullscreen?.().catch(()=>{})};
 if(!document.pictureInPictureEnabled)$("pPip").style.display="none";
 $("pPip").onclick=()=>{document.pictureInPictureElement?document.exitPictureInPicture().catch(()=>{}):pv.requestPictureInPicture?.().catch(()=>{})};
-function step(d){const i=S.visible.findIndex(f=>f.id===S.current?.id);const n=S.visible[i+d];if(n){savePos();openPlayer(n)}else toast(d>0?"Dernier film du catalogue.":"Premier film du catalogue.")}
+function step(d){
+  if(!S.visible.length)return;
+  let i=S.visible.findIndex(f=>f.id===S.current?.id);if(i<0)i=0;
+  const n=S.visible[(i+d+S.visible.length)%S.visible.length];
+  savePos();openPlayer(n);
+}
+function autoNext(){
+  if(!S.visible.length||!S.current)return;
+  const i=S.visible.findIndex(f=>f.id===S.current.id);
+  const last=(i===S.visible.length-1);
+  const n=S.visible[(i+1)%S.visible.length];
+  const token=S.current.id;
+  toast(last?"↻ Fin de liste — reprise depuis le début":"▶ Vidéo suivante…");
+  clearTimeout(autoT);
+  autoT=setTimeout(()=>{if(player.classList.contains("show")&&S.current&&S.current.id===token)openPlayer(n,0)},900);
+}
 $("pNext").onclick=()=>step(1);$("pPrev").onclick=()=>step(-1);
 $("presumeYes").onclick=()=>{if(S.current&&S.pos[S.current.id]){pv.currentTime=S.pos[S.current.id].t}$("presume").classList.remove("show")};
 $("presumeNo").onclick=()=>{pv.currentTime=0;clearPos();$("presume").classList.remove("show")};
